@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Dmitry Frolov — Selected Works</title>
+    <meta property="og:title" content="Dmitry Frolov — Selected Works">
+    <meta property="og:description" content="Product design and design engineering portfolio">
+    <meta property="og:image" content="https://frolov.work/img/og.jpg">
+    <link rel="icon" href="/favicons/icon.svg" type="image/svg+xml">
+    <style>
+      html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; }
+      body { background: #000; color-scheme: dark; }
+      iframe { display: block; }
+    </style>
+  </head>
+  <body>
+    <noscript><a href="/#works">View selected works</a></noscript>
+    <script type="module">
+      async function reviewUrl() {
+        const phrase = location.hash.slice(1);
+        if (!phrase) return "/#works";
+        if (!/^[a-z]{3,5}(?:-[a-z]{3,5}){6}$/.test(phrase)) return "/?review";
+
+        const response = await fetch("./access.bin");
+        if (!response.ok) throw new Error("Review access unavailable");
+        const envelope = new Uint8Array(await response.arrayBuffer());
+        const password = await crypto.subtle.importKey("raw", new TextEncoder().encode(phrase), "PBKDF2", false, ["deriveKey"]);
+        const wrappingKey = await crypto.subtle.deriveKey(
+          { name: "PBKDF2", hash: "SHA-256", salt: envelope.slice(0, 16), iterations: 600000 },
+          password, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+        );
+        const raw = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: envelope.slice(16, 28) }, wrappingKey, envelope.slice(28)
+        );
+        const key = btoa(String.fromCharCode(...new Uint8Array(raw))).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+        return "/?review#" + key;
+      }
+
+      const frame = document.createElement("iframe");
+      frame.title = "Dmitry Frolov’s portfolio";
+      frame.referrerPolicy = "no-referrer";
+      frame.src = await reviewUrl().catch(() => "/?review");
+      document.body.append(frame);
+    </script>
+  </body>
+</html>
