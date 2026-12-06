@@ -7,6 +7,7 @@
     <!-- Google Tag Manager -->
     <script>
       (function (w, d, s, l, i) {
+        if (new URLSearchParams(location.search).has("review")) return;
         w[l] = w[l] || [];
         w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
         var f = d.getElementsByTagName(s)[0],
@@ -22,6 +23,7 @@
     <!-- Yandex.Metrika counter -->
     <script type="text/javascript">
       (function (m, e, t, r, i, k, a) {
+        if (new URLSearchParams(location.search).has("review")) return;
         m[i] =
           m[i] ||
           function () {
@@ -41,23 +43,13 @@
         "ym"
       );
 
-      ym(46408395, "init", {
+      if (!new URLSearchParams(location.search).has("review")) ym(46408395, "init", {
         clickmap: true,
         trackLinks: true,
         accurateTrackBounce: true,
         webvisor: true,
       });
     </script>
-    <noscript
-      ><div>
-        <img
-          src="https://mc.yandex.ru/watch/46408395"
-          style="position: absolute; left: -9999px"
-          alt=""
-        /></div
-    ></noscript>
-    <!-- /Yandex.Metrika counter -->
-
     <!-- FAVICONS -->
     <link rel="icon" href="./favicon.ico" sizes="any" />
     <link rel="icon" href="./favicons/icon.svg" type="image/svg+xml" />
@@ -69,27 +61,37 @@
     <meta property="og:title" content="Dmitry Frolov — Product Designer" />
     <meta
       property="og:description"
-      content="
-      I'm a product designer with over 9 years of experience. Currently based in Lisbon, Portugal. Besides design, I'm also curious about AI, coding, product management and more."
+      content="Dmitry Frolov is a product designer based in Lisbon. Selected interfaces for Hops, from launch boards to automations and workspace settings."
     />
     <meta property="og:site_name" content="frolov.work" />
-    <meta property="og:url" content="http://frolov.work" />
+    <meta property="og:url" content="https://frolov.work" />
     <meta property="og:image" content="/img/og.jpg" />
 
     <!-- TITLE -->
     <title>Dmitry Frolov — Product Designer</title>
     <meta
       name="description"
-      content="
-      I'm a product designer with over 9 years of experience. Currently based in Lisbon, Portugal. Besides design, I'm also curious about AI, coding, product management and more."
+      content="Dmitry Frolov is a product designer based in Lisbon. Selected interfaces for Hops, from launch boards to automations and workspace settings."
     />
 
     <!-- STYLES -->
-    <link rel="stylesheet" href="https://use.typekit.net/lkr0fai.css" />
-    <link rel="stylesheet" href="style.css?v=c4ce98c90a0f" />
+    <link rel="preload" href="fonts/allo/AlloVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="home.css?v=6844568e90d8" />
+    <script src="home.js?v=39a512ab8e61" defer></script>
   </head>
 
-  <body>
+  <body id="top">
+    <noscript
+      ><div>
+        <img
+          src="https://mc.yandex.ru/watch/46408395"
+          style="position: absolute; left: -9999px"
+          alt=""
+        /></div
+    ></noscript>
+    <!-- /Yandex.Metrika counter -->
+
+
     <!-- Google Tag Manager (noscript) -->
     <noscript
       ><iframe
@@ -101,396 +103,213 @@
     ></noscript>
     <!-- End Google Tag Manager (noscript) -->
 
-    <a href="./" class="l-logo c-link t-text-m">Dmitry Frolov</a>
-
-    <nav class="l-nav c-nav">
-      <a href="#about" class="c-link t-text-m">About</a>
-      <a href="#works" class="c-link t-text-m">Works</a>
-      <a href="#contacts" class="c-link t-text-m">Contacts</a>
-    </nav>
-
-    <a
-      href="./cv.pdf?v=20261020"
-      target="_blank"
-      class="l-cv c-link t-color-accent t-margin-bottom-xl"
-    >
-      <span class="t-text-m">CV</span>
-      <svg
-        width="1.5rem"
-        height="1.5rem"
-        viewBox="0 0 24 24"
-        xmlns="http://www.w3.org/2000/svg"
-        class="link-icon"
-      >
-        <path
-          fill-rule="evenodd"
-          clip-rule="evenodd"
-          d="M19.4141 10L12.707 16.7071C12.5194 16.8946 12.2651 17 11.9998 17C11.7346 17 11.4803 16.8946 11.2927 16.7071L4.58564 10L5.99985 8.58579L10.9998 13.5858L10.9998 3L12.9998 3L12.9998 13.5858L17.9998 8.58579L19.4141 10ZM18.9998 21L4.99985 21L4.99985 19L18.9998 19L18.9998 21Z"
-        />
-      </svg>
-    </a>
-
-    <span id="about" class="l-about-heading t-text-m">About</span>
-
-    <p class="l-about-text t-margin-bottom-xl">
-      I'm a product designer with over 9 years of experience. Currently based in
-      Lisbon, Portugal. Besides design, I'm also curious about AI, coding,
-      product management and more.
-    </p>
-
-    <h2 id="works" class="l-works-heading t-text-m">Works</h2>
-
-    <div class="c-works">
-      <a href="https://hops.ai/" class="l-card c-card" aria-label="Hops">
-        <img
-          src="./img/home/cover-hops.webp"
-          width="908"
-          height="560"
-          loading="lazy"
-          alt="Hops"
-        />
-        <div class="card-bottom">
-          <span class="card-bar"
-            >Design, Coding, Research<span class="t-color-accent"
-              >&nbsp;/ </span
-            ><span class="t-non-break">2026–Now</span></span
-          >
-          <div class="c-link t-color-accent">
-            <span>View</span>
-
-            <svg
-              width="1.5rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-              class="link-icon"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M14 4.58594L20.7071 11.293C21.0976 11.6836 21.0976 12.3167 20.7071 12.7073L14 19.4144L12.5858 18.0002L17.5858 13.0002H3V11.0002H17.5858L12.5858 6.00015L14 4.58594Z"
-              />
-            </svg>
-          </div>
+    <a class="skip-link" href="#about">Skip to content</a>
+    <div class="cursor-dots" aria-hidden="true"><canvas width="224" height="224"></canvas></div>
+    <main>
+      <section class="intro narrow" id="about" aria-labelledby="intro-title">
+        <div class="portrait-stage">
+          <button class="print" type="button" aria-label="Flip portrait of Dmitry Frolov" aria-pressed="false" disabled>
+            <span class="print-flex">
+              <span class="print-inner">
+                <span class="print-face print-front">
+                  <span class="print-photo">
+                    <img src="img/home/portrait-print.webp?v=d2121859b131" alt="" width="420" height="420" fetchpriority="high" />
+                  </span>
+                </span>
+                <span class="print-face print-back" aria-hidden="true">
+                  <span>Thank you for clicking :)</span>
+                  <i>— D.</i>
+                </span>
+              </span>
+            </span>
+          </button>
         </div>
-      </a>
-
-      <a href="https://zencoder.ai/" class="l-card c-card" aria-label="Zencoder">
-        <img
-          src="./img/home/cover-zencoder.webp"
-          width="908"
-          height="560"
-          loading="lazy"
-          alt="Zencoder"
-        />
-        <div class="card-bottom">
-          <span class="card-bar"
-            >Design, Coding, Research<span class="t-color-accent"
-              >&nbsp;/ </span
-            ><span class="t-non-break">2024–2026</span></span
-          >
-          <div class="c-link t-color-accent">
-            <span>View</span>
-
-            <svg
-              width="1.5rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-              class="link-icon"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M14 4.58594L20.7071 11.293C21.0976 11.6836 21.0976 12.3167 20.7071 12.7073L14 19.4144L12.5858 18.0002L17.5858 13.0002H3V11.0002H17.5858L12.5858 6.00015L14 4.58594Z"
-              />
-            </svg>
-          </div>
+        <div class="intro-copy">
+          <h1 id="intro-title">Dmitry Frolov</h1>
+          <p>Product designer and&nbsp;design engineer based in Lisbon. Currently <span class="company-phrase">at <a class="inline-company" href="https://www.hops.ai/" target="_blank" rel="noopener"><img src="img/companies/hops.svg" alt="" width="18" height="18" />Hops</a></span>, designing and&nbsp;building tools that help you work with AI.</p>
         </div>
-      </a>
+        <nav class="intro-links" aria-label="Contact and CV">
+          <a href="mailto:mail@frolov.work">mail@frolov.work</a>
+          <a href="https://www.linkedin.com/in/dmitry-frolov/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="cv.pdf" target="_blank" rel="noopener">CV</a>
+        </nav>
+      </section>
 
-      <a href="https://audiotour.io/" class="l-card c-card">
-        <img
-          src="./img/home/cover-audiotour.webp"
-          loading="lazy"
-          alt="audiotour.io"
-        />
-        <div class="card-bottom">
-          <span class="card-bar"
-            >Design, Strategy, Research<span class="t-color-accent"
-              >&nbsp;/ </span
-            ><span class="t-non-break">2023–Now</span></span
-          >
-          <div class="c-link t-color-accent">
-            <span>View</span>
+      <section class="experience narrow" id="experience" aria-labelledby="experience-title">
+        <h2 id="experience-title">Experience</h2>
+        <ul>
+          <li>
+            <a class="company" data-project="Hops" href="https://www.hops.ai/" target="_blank" rel="noopener" aria-labelledby="company-hops">
+              <img src="img/companies/hops.svg" alt="" width="36" height="36" />
+              <div class="company-heading">
+                <h3 id="company-hops">Hops</h3>
+                <span class="dates">2026 – now</span>
+              </div>
+              <p>Workspace where teams and AI agents work together</p>
+            </a>
+          </li>
+          <li>
+            <a class="company" data-project="Zencoder" href="#zencoder-work" aria-labelledby="company-zencoder">
+              <img src="img/companies/zencoder.png" alt="" width="28" height="28" />
+              <div class="company-heading">
+                <h3 id="company-zencoder">Zencoder</h3>
+                <span class="dates">2024 – 2026</span>
+              </div>
+              <p>Coding agent that helps developers plan changes, write code, and review it</p>
+            </a>
+          </li>
+          <li>
+            <a class="company" href="https://appulate.com/" target="_blank" rel="noopener" aria-labelledby="company-appulate">
+              <img src="img/companies/appulate.png" alt="" width="36" height="36" />
+              <div class="company-heading">
+                <h3 id="company-appulate">Appulate</h3>
+                <span class="dates">2020 – 2024</span>
+              </div>
+              <p>Insurance marketplace connecting agents, brokers, and carriers</p>
+            </a>
+          </li>
+          <li>
+            <a class="company" href="https://muranoglobaltalent.com/" target="_blank" rel="noopener" aria-labelledby="company-murano">
+              <img src="img/companies/murano.svg" alt="" width="36" height="36" />
+              <div class="company-heading">
+                <h3 id="company-murano">Murano</h3>
+                <span class="dates">2017 – 2020</span>
+              </div>
+              <p>Software development and open-source projects</p>
+            </a>
+          </li>
+        </ul>
+      </section>
 
-            <svg
-              width="1.5rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-              class="link-icon"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M14 4.58594L20.7071 11.293C21.0976 11.6836 21.0976 12.3167 20.7071 12.7073L14 19.4144L12.5858 18.0002L17.5858 13.0002H3V11.0002H17.5858L12.5858 6.00015L14 4.58594Z"
-              />
-            </svg>
-          </div>
+      <section class="work frame" id="works" aria-labelledby="work-title">
+        <div class="work-heading"><h2 id="work-title">Selected Works</h2></div>
+        <div class="gallery">
+          <figure class="sample sample-full" id="zencoder-work" data-website="https://zencoder.ai/" data-review-order="4">
+            <a class="mount" href="img/work/zencoder/new-chat.webp?v=33c84523b9" data-full-width="3600" data-full-height="2260" aria-label="Enlarge Zencoder — New chat in VS Code">
+              <img loading="lazy" decoding="async" width="3600" height="2260" src="img/work/zencoder/new-chat.webp?v=33c84523b9" alt="Fieldnotes open in VS Code, with the notes editor in the center and Zencoder’s new chat, recent conversations and guided workflows on the right." />
+            </a>
+            <figcaption><strong>Zencoder</strong><span>New chat in VS Code</span></figcaption>
+          </figure>
+          <figure class="sample" id="to-do" data-website="https://www.figma.com/community/widget/1229395149230714315" data-description="Create and check off tasks directly on a FigJam board." data-link-label="Figma Community" data-review-order="5">
+            <a class="mount" href="img/work/to-do/canvas.webp?v=66dafe2052" data-full-width="4320" data-full-height="2592" aria-label="Enlarge To Do — Task widget for FigJam">
+              <img loading="lazy" decoding="async" width="4320" height="2592" src="img/work/to-do/canvas.webp?v=66dafe2052" alt="Four overlapping task cards on a dotted canvas. One is checked off, and a green card includes a follow-up question about the first-run experience." />
+            </a>
+            <figcaption><strong>To Do</strong><span>Task widget for FigJam</span></figcaption>
+          </figure>
+          <figure class="sample" id="recognize" data-website="https://www.figma.com/community/plugin/851113644019611421" data-description="Turn text in images into editable text layers in Figma." data-link-label="Figma Community" data-review-order="6">
+            <a class="mount" href="img/work/recognize/language-picker.webp?v=1acdf524d0" data-full-width="3360" data-full-height="2016" aria-label="Enlarge Recognize — Text recognition for Figma">
+              <img loading="lazy" decoding="async" width="3360" height="2016" src="img/work/recognize/language-picker.webp?v=1acdf524d0" alt="An image containing lettering beside the Recognize language picker in Figma." />
+            </a>
+            <figcaption><strong>Recognize</strong><span>Text recognition for Figma</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" id="hops-work" data-website="https://www.hops.ai/" data-private-slide="0" data-review-order="1">
+            <div class="mount private-preview" style="aspect-ratio: 6400 / 3840; background-image: url('img/work/hops-previews/1.webp?v=3ea249321ace')">
+              <a class="portfolio-request" href="mailto:mail@frolov.work?subject=Full%20portfolio%20request">Contact me for the full portfolio</a>
+            </div>
+            <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" data-review-order="8">
+            <a class="mount" href="img/work/zencoder/chat-views.webp?v=0d8a4e64f0" data-full-width="3680" data-full-height="2208" aria-label="Enlarge Zencoder — Chat views">
+              <img loading="lazy" decoding="async" width="3680" height="2208" src="img/work/zencoder/chat-views.webp?v=0d8a4e64f0" alt="Three Zencoder conversations showing a code diff, expanded reasoning with tool calls, and a chat history with two pinned conversations." />
+            </a>
+            <figcaption><strong>Zencoder</strong><span>Chat views</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" id="hops-voice-mode" data-private-slide="1" data-review-order="2">
+            <div class="mount private-preview" style="aspect-ratio: 6400 / 3840; background-image: url('img/work/hops-previews/2.webp?v=42df9ad9dc04')">
+              <a class="portfolio-request" href="mailto:mail@frolov.work?subject=Full%20portfolio%20request">Contact me for the full portfolio</a>
+            </div>
+            <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" data-review-order="11">
+            <a class="mount" href="img/work/zencoder/agent-settings.webp?v=cf0322b203" data-full-width="3680" data-full-height="2208" aria-label="Enlarge Zencoder — Agent settings">
+              <img loading="lazy" decoding="async" width="3680" height="2208" src="img/work/zencoder/agent-settings.webp?v=cf0322b203" alt="Three Zencoder panels in VS Code showing agent tools, custom API key settings and the configuration of a coding agent." />
+            </a>
+            <figcaption><strong>Zencoder</strong><span>Agent settings</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" id="hops-mobile" data-private-slide="2" data-review-order="3">
+            <div class="mount private-preview" style="aspect-ratio: 6400 / 3840; background-image: url('img/work/hops-previews/3.webp?v=adf5c3e7dd01')">
+              <a class="portfolio-request" href="mailto:mail@frolov.work?subject=Full%20portfolio%20request">Contact me for the full portfolio</a>
+            </div>
+            <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" data-private-slide="3" data-review-order="7">
+            <div class="mount private-preview" style="aspect-ratio: 6400 / 3840; background-image: url('img/work/hops-previews/4.webp?v=d29852ae8f00')">
+              <a class="portfolio-request" href="mailto:mail@frolov.work?subject=Full%20portfolio%20request">Contact me for the full portfolio</a>
+            </div>
+            <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" data-private-slide="4" data-review-order="9">
+            <div class="mount private-preview" style="aspect-ratio: 6880 / 3680; background-image: url('img/work/hops-previews/5.webp?v=02c033dd6ce7')">
+              <a class="portfolio-request" href="mailto:mail@frolov.work?subject=Full%20portfolio%20request">Contact me for the full portfolio</a>
+            </div>
+            <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" data-private-slide="5" data-review-order="10">
+            <div class="mount private-preview" style="aspect-ratio: 6400 / 3840; background-image: url('img/work/hops-previews/6.webp?v=1ed8b796062c')">
+              <a class="portfolio-request" href="mailto:mail@frolov.work?subject=Full%20portfolio%20request">Contact me for the full portfolio</a>
+            </div>
+            <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" data-private-slide="6" data-review-order="12">
+            <div class="mount private-preview" style="aspect-ratio: 6400 / 3840; background-image: url('img/work/hops-previews/7.webp?v=6232e4a60677')">
+              <a class="portfolio-request" href="mailto:mail@frolov.work?subject=Full%20portfolio%20request">Contact me for the full portfolio</a>
+            </div>
+            <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
+          </figure>
+          <figure class="sample sample-full" data-private-slide="7" data-review-order="13">
+            <div class="mount private-preview" style="aspect-ratio: 5760 / 3600; background-image: url('img/work/hops-previews/8.webp?v=49deb1bf8bbf')">
+              <a class="portfolio-request" href="mailto:mail@frolov.work?subject=Full%20portfolio%20request">Contact me for the full portfolio</a>
+            </div>
+            <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
+          </figure>
         </div>
-      </a>
+      </section>
+    </main>
 
-      <a href="./works/appulate/" class="l-card c-card">
-        <img
-          src="./img/home/cover-appulate.webp"
-          loading="lazy"
-          alt="Appulate"
-        />
-        <div class="card-bottom">
-          <span class="card-bar"
-            >Design, Strategy, Research<span class="t-color-accent"
-              >&nbsp;/ </span
-            ><span class="t-non-break">2020–2024</span></span
-          >
-          <div href="./works/appulate/" class="c-link t-color-accent">
-            <span>Read</span>
-
-            <svg
-              width="1.5rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-              class="link-icon"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M14 4.58594L20.7071 11.293C21.0976 11.6836 21.0976 12.3167 20.7071 12.7073L14 19.4144L12.5858 18.0002L17.5858 13.0002H3V11.0002H17.5858L12.5858 6.00015L14 4.58594Z"
-              />
-            </svg>
+    <footer class="frame" id="contacts">
+      <div class="social">
+        <a href="mailto:mail@frolov.work">mail@frolov.work</a>
+        <a href="https://www.linkedin.com/in/dmitry-frolov/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="cv.pdf" target="_blank" rel="noopener">CV</a>
+      </div>
+      <img src="favicons/icon.svg" width="32" height="32" alt="Dmitry Frolov" />
+      <time datetime="2026">2026</time>
+    </footer>
+    <svg class="footer-dots" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="dot-grid" width="8" height="8" y="100%" patternUnits="userSpaceOnUse" viewBox="0 0 8 8">
+          <circle cx="4" cy="4" r="1.35" fill="white" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#dot-grid)" />
+    </svg>
+    <dialog class="viewer" aria-labelledby="viewer-title" aria-describedby="viewer-description">
+      <div class="viewer-scroll" tabindex="0" role="region" aria-label="Project gallery">
+        <header class="viewer-header">
+          <div class="viewer-project">
+            <div class="viewer-identity">
+              <div class="viewer-project-copy">
+                <h2 id="viewer-title"></h2>
+                <p id="viewer-description"></p>
+              </div>
+            </div>
+            <a class="viewer-website" target="_blank" rel="noopener">
+              <span></span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.5 12.5 12 4m-7 0h7v7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
           </div>
-        </div>
-      </a>
-
-      <a
-        href="https://zeroheight.com/47082b9bb"
-        target="_blank"
-        class="l-card c-card t-margin-bottom-xl"
-      >
-        <img
-          src="./img/home/cover-appulate-ds.webp"
-          loading="lazy"
-          alt="Appulate Design System"
-        />
-        <div class="card-bottom">
-          <span class="card-bar"
-            >Design, Coding, Strategy, Research<span class="t-color-accent"
-              >&nbsp;/ </span
-            ><span class="t-non-break">2020–2024</span></span
-          >
-          <div class="c-link t-color-accent">
-            <span>View</span>
-
-            <svg
-              width="1.5rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-              class="link-icon"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M14 4.58594L20.7071 11.293C21.0976 11.6836 21.0976 12.3167 20.7071 12.7073L14 19.4144L12.5858 18.0002L17.5858 13.0002H3V11.0002H17.5858L12.5858 6.00015L14 4.58594Z"
-              />
-            </svg>
-          </div>
-        </div>
-      </a>
-    </div>
-
-    <h2 id="pet-projects" class="l-works-heading t-text-m">Pet Projects</h2>
-
-    <div class="c-pet-projects">
-      <a
-        href="https://figma.com/community/widget/1229395149230714315"
-        target="_blank"
-        class="l-card c-card"
-      >
-        <img src="./img/home/cover-todo.webp" loading="lazy" alt="To Do" />
-        <div class="card-bottom">
-          <span class="card-bar"
-            >Design, Coding, Strategy, Analytics<span class="t-color-accent"
-              >&nbsp;/ </span
-            ><span class="t-non-break">2023–Now</span>
-          </span>
-          <div class="c-link t-color-accent">
-            <span>View</span>
-
-            <svg
-              width="1.5rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-              class="link-icon"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M14 4.58594L20.7071 11.293C21.0976 11.6836 21.0976 12.3167 20.7071 12.7073L14 19.4144L12.5858 18.0002L17.5858 13.0002H3V11.0002H17.5858L12.5858 6.00015L14 4.58594Z"
-              />
-            </svg>
-          </div>
-        </div>
-      </a>
-
-      <a
-        href="https://figma.com/community/plugin/851113644019611421"
-        target="_blank"
-        class="l-card c-card"
-      >
-        <img
-          src="./img/home/cover-recognize.webp"
-          loading="lazy"
-          alt="Recignize"
-        />
-        <div class="card-bottom">
-          <span class="card-bar"
-            >Design, Coding, Strategy, Analytics<span class="t-color-accent"
-              >&nbsp;/ </span
-            ><span class="t-non-break">2020–Now</span>
-          </span>
-          <div class="c-link t-color-accent">
-            <span>View</span>
-
-            <svg
-              width="1.5rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-              class="link-icon"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M14 4.58594L20.7071 11.293C21.0976 11.6836 21.0976 12.3167 20.7071 12.7073L14 19.4144L12.5858 18.0002L17.5858 13.0002H3V11.0002H17.5858L12.5858 6.00015L14 4.58594Z"
-              />
-            </svg>
-          </div>
-        </div>
-      </a>
-
-      <a
-        href="https://figma.com/community/file/877278625621187920"
-        target="_blank"
-        class="l-card c-card"
-      >
-        <img
-          src="./img/home/cover-igs.webp"
-          loading="lazy"
-          alt="Instagram Stories Preview"
-        />
-        <div class="card-bottom">
-          <span class="card-bar"
-            >Design<span class="t-color-accent">&nbsp;/ </span>2020</span
-          >
-          <div class="c-link t-color-accent">
-            <span>View</span>
-
-            <svg
-              width="1.5rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-              class="link-icon"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M14 4.58594L20.7071 11.293C21.0976 11.6836 21.0976 12.3167 20.7071 12.7073L14 19.4144L12.5858 18.0002L17.5858 13.0002H3V11.0002H17.5858L12.5858 6.00015L14 4.58594Z"
-              />
-            </svg>
-          </div>
-        </div>
-      </a>
-
-      <a
-        href="https://frolov.work/typesigns/"
-        target="_blank"
-        class="l-card c-card t-margin-bottom-xl"
-      >
-        <img
-          src="./img/home/cover-typesigns.webp"
-          loading="lazy"
-          alt="Typesigns"
-        />
-        <div class="card-bottom">
-          <span class="card-bar"
-            >Design, Coding<span class="t-color-accent">&nbsp;/ </span
-            >2019</span
-          >
-          <div class="c-link t-color-accent">
-            <span>View</span>
-
-            <svg
-              width="1.5rem"
-              height="1rem"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M14 4.58594L20.7071 11.293C21.0976 11.6836 21.0976 12.3167 20.7071 12.7073L14 19.4144L12.5858 18.0002L17.5858 13.0002H3V11.0002H17.5858L12.5858 6.00015L14 4.58594Z"
-              />
-            </svg>
-          </div>
-        </div>
-      </a>
-    </div>
-
-    <h2 id="contacts" class="l-contacts-heading t-text-m">Contacts</h2>
-
-    <div class="l-contacts-links c-contacts-links t-margin-bottom-xl">
-      <a
-        href="mailto:mail@frolov.work"
-        target="_blank"
-        class="c-link t-text-l t-color-accent"
-        >E-mail</a
-      >
-      <a
-        href="https://t.me/icoreee"
-        target="_blank"
-        class="c-link t-text-l t-color-accent"
-        >Telegram</a
-      >
-      <a
-        href="https://linkedin.com/in/frolov-dmitry"
-        target="_blank"
-        class="c-link t-text-l t-color-accent"
-        >LinkedIn</a
-      >
-    </div>
-
-    <a href="../../" class="l-copyright c-link t-text-m">frolov.work</a>
-
-    <span class="l-year t-text-m">2026</span>
-
-    <a href="./" class="l-favicon c-link t-color-accent">
-      <svg
-        width="2rem"
-        height="2rem"
-        viewBox="0 0 32 32"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="currentColor"
-      >
-        <title>Go to Top</title>
-        <path d="M6 32H12V20L6 26V32Z" />
-        <path d="M6 20H12V8L6 14V20Z" />
-        <path d="M24 14V20H12L18 14H24Z" />
-        <path d="M24 2V8H12L18 2L24 2Z" />
-      </svg>
-    </a>
+          <form method="dialog">
+            <button class="viewer-close" type="submit" aria-label="Close project" autofocus>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m5 5 14 14m0-14L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
+          </form>
+        </header>
+        <div class="viewer-stream"></div>
+      </div>
+    </dialog>
   </body>
 </html>

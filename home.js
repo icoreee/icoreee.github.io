@@ -1,0 +1,457 @@
+const dots = document.querySelector(".cursor-dots");
+if (new URLSearchParams(location.search).has("review")) {
+  const fragment = location.hash.slice(1);
+  import("./hops-review.js?v=936582b6546d").then(module => module.unlockHops(fragment));
+}
+const hoverPointer = matchMedia("(any-hover: hover) and (any-pointer: fine)");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let tailX = 0;
+let tailY = 0;
+let lastFrameTime = 0;
+let pointerX = 0;
+let pointerY = 0;
+let dotsFrame = 0;
+
+const dotCanvas = dots.querySelector("canvas");
+const ink = dotCanvas.getContext("2d");
+const fieldSize = 224;
+const footerGrid = document.querySelector("#dot-grid");
+const gridStep = footerGrid.width.baseVal.value;
+const dotRadius = footerGrid.querySelector("circle").r.baseVal.value;
+let gridOriginY = 0;
+const edgeReach = 26;
+let outlines = [];
+let layoutChanged = true;
+let ripple = null;
+const rippleDuration = 440;
+const movingPanels = new Set();
+
+// A small Gaussian sprite diffuses each dot beneath the glass, preserving its brightness.
+const softDot = document.createElement("canvas");
+softDot.width = softDot.height = 36;
+const softInk = softDot.getContext("2d");
+if (softInk) {
+  const falloff = softInk.createRadialGradient(18, 18, 0, 18, 18, 18);
+  for (let i = 0; i <= 12; i++) {
+    const radius = i / 2;
+    const alpha = .228 * Math.exp(-radius * radius / 8);
+    falloff.addColorStop(i / 12, `rgba(153, 153, 153, ${alpha})`);
+  }
+  softInk.fillStyle = falloff;
+  softInk.fillRect(0, 0, 36, 36);
+}
+
+function measureOutlines() {
+  outlines = [];
+  // The SVG pattern starts at the footer's bottom edge and repeats in both directions.
+  gridOriginY = (footerGrid.ownerSVGElement.getBoundingClientRect().bottom + window.scrollY) % gridStep;
+  function add(rect, width, height, radius, angle = 0, panel = null) {
+    if (!width || !height) return;
+    outlines.push({
+      x: rect.left + rect.width / 2 + window.scrollX,
+      y: rect.top + rect.height / 2 + window.scrollY,
+      halfWidth: width / 2, halfHeight: height / 2, radius, panel,
+      cos: Math.cos(angle), sin: Math.sin(angle),
+      reachX: rect.width / 2 + edgeReach, reachY: rect.height / 2 + edgeReach
+    });
+  }
+
+  const panelSelector = ".company, .inline-company, .intro-links a, .social a";
+  for (const element of document.querySelectorAll(`.print, .mount, .inline-company img, footer img, ${panelSelector}`)) {
+    const rect = element.getBoundingClientRect();
+    if (element.matches(".print")) {
+      const matrix = new DOMMatrix(getComputedStyle(element).transform);
+      add(rect, element.offsetWidth, element.offsetHeight, 0, Math.atan2(matrix.b, matrix.a));
+    } else if (element.matches(panelSelector)) {
+      const radius = parseFloat(getComputedStyle(element).getPropertyValue("--panel-corner"));
+      add(rect, rect.width, rect.height, Math.min(radius, rect.height / 2), 0, element);
+    } else {
+      const radius = element.matches(".mount") ? 16 : Math.min(7, rect.height / 2);
+      add(rect, rect.width, rect.height, radius);
+    }
+  }
+
+  // Follow each rendered line, including short last lines, rather than its full column.
+  const range = document.createRange();
+  for (const label of document.querySelectorAll("main h1, main h2, .intro-copy p, .intro-links a, .gallery figcaption, footer a, footer time")) {
+    const words = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      if (!words.currentNode.textContent.trim()) continue;
+      range.selectNodeContents(words.currentNode);
+      for (const line of range.getClientRects()) {
+        const height = Math.max(1, line.height - 4);
+        add(line, line.width, height, Math.min(5, line.width / 2, height / 2));
+      }
+    }
+  }
+  layoutChanged = false;
+}
+
+function drawDotField(waveProgress) {
+  if (!ink) return;
+  if (layoutChanged) measureOutlines();
+  const scale = Math.min(window.devicePixelRatio || 1, 3);
+  const pixels = Math.round(fieldSize * scale);
+  if (dotCanvas.width !== pixels) dotCanvas.width = dotCanvas.height = pixels;
+  ink.setTransform(pixels / fieldSize, 0, 0, pixels / fieldSize, 0, 0);
+  ink.clearRect(0, 0, fieldSize, fieldSize);
+  const cx = pointerX + window.scrollX;
+  const cy = pointerY + window.scrollY;
+  const left = cx - fieldSize / 2;
+  const top = cy - fieldSize / 2;
+  const nearby = outlines.filter(o => {
+    if (Math.abs(o.x - cx) >= fieldSize / 2 + o.reachX ||
+        Math.abs(o.y - cy) >= fieldSize / 2 + o.reachY) return false;
+    if (!o.panel) return true;
+    o.reveal = Number(getComputedStyle(o.panel).getPropertyValue("--panel-reveal"));
+    return o.reveal > 0;
+  });
+
+  ink.fillStyle = "#999";
+  ink.beginPath();
+  const firstRow = gridOriginY + Math.floor((top - gridOriginY) / gridStep) * gridStep + gridStep / 2;
+  for (let y = firstRow; y < top + fieldSize + gridStep; y += gridStep) {
+    for (let x = Math.floor(left / gridStep) * gridStep + gridStep / 2; x < left + fieldSize + gridStep; x += gridStep) {
+      let warpedX = x, warpedY = y;
+      if (ripple) {
+        const dx = x - ripple.x, dy = y - ripple.y;
+        const radius = Math.hypot(dx, dy);
+        const phase = (radius - waveProgress * fieldSize / 2) / 22;
+        if (radius > 0 && Math.abs(phase) < 1) {
+          const shift = 9 * (1 - waveProgress) * Math.sin(Math.PI * phase) * (1 - phase * phase);
+          warpedX += dx / radius * shift;
+          warpedY += dy / radius * shift;
+        }
+      }
+      let nearest = edgeReach, nx = 0, ny = 0, softness = 0;
+      let panelX = 0, panelY = 0, panelWeight = 0;
+      for (const o of nearby) {
+        const dx = warpedX - o.x, dy = warpedY - o.y;
+        if (Math.abs(dx) > o.reachX || Math.abs(dy) > o.reachY) continue;
+        // Distance and outward normal of a rounded rectangle in its local axes.
+        const u = dx * o.cos + dy * o.sin, v = dy * o.cos - dx * o.sin;
+        const qx = Math.abs(u) - o.halfWidth + o.radius;
+        const qy = Math.abs(v) - o.halfHeight + o.radius;
+        const ax = Math.max(qx, 0), ay = Math.max(qy, 0);
+        // The entire translucent panel has one continuous (quartic) corner.
+        const squircle = o.panel && ax > 0 && ay > 0;
+        const length = squircle ? (ax ** 4 + ay ** 4) ** .25 : Math.hypot(ax, ay);
+        const signed = length + Math.min(Math.max(qx, qy), 0) - o.radius;
+        if (o.panel && signed < 0) softness = .28 * o.reveal;
+        const distance = o.panel ? Math.abs(signed) : signed;
+        if (distance >= (o.panel ? edgeReach : nearest)) continue;
+        // Keep the muted grid visible inside the panel, parting it only at its edge.
+        const side = o.panel && signed < 0 ? -1 : 1;
+        let ux = ax, uy = ay;
+        if (squircle) {
+          ux = ax ** 3;
+          uy = ay ** 3;
+        }
+        const normalLength = Math.hypot(ux, uy);
+        if (normalLength) {
+          ux /= normalLength;
+          uy /= normalLength;
+        } else {
+          ux = Number(qx >= qy);
+          uy = Number(qy > qx);
+        }
+        ux *= side * Math.sign(u);
+        uy *= side * Math.sign(v);
+        if (o.panel) {
+          // Crossfade the forces as the pointer passes from one row to the next.
+          const strength = o.reveal * (1 - distance / edgeReach) ** 2;
+          panelX += ux * strength;
+          panelY += uy * strength;
+          panelWeight += o.reveal;
+        } else {
+          nearest = distance;
+          nx = ux * o.cos - uy * o.sin;
+          ny = ux * o.sin + uy * o.cos;
+        }
+      }
+      if (nearest < -2) continue;
+      const proximity = Math.max(0, 1 - Math.hypot(x - cx, y - cy) / (fieldSize / 2));
+      const edgeStrength = (1 - nearest / edgeReach) ** 2;
+      const weight = Math.max(1, panelWeight);
+      const px = warpedX - left + 8 * proximity * (nx * edgeStrength + panelX / weight);
+      const py = warpedY - top + 8 * proximity * (ny * edgeStrength + panelY / weight);
+      if (softness > 0) {
+        ink.globalAlpha = softness;
+        ink.drawImage(softDot, px - 6, py - 6, 12, 12);
+        ink.globalAlpha = 1;
+      }
+      const sharpRadius = dotRadius * Math.sqrt(1 - softness);
+      if (sharpRadius > 0) {
+        ink.moveTo(px + sharpRadius, py);
+        ink.arc(px, py, sharpRadius, 0, 2 * Math.PI);
+      }
+    }
+  }
+  ink.fill();
+}
+
+function invalidateDotLayout() {
+  layoutChanged = true;
+  if (dots.classList.contains("visible")) scheduleDots();
+}
+
+function syncPanelDots(event) {
+  if (event.propertyName !== "--panel-reveal") return;
+  if (event.type === "transitionstart") movingPanels.add(event.target);
+  else movingPanels.delete(event.target);
+  if (dots.classList.contains("visible")) scheduleDots();
+}
+document.addEventListener("transitionstart", syncPanelDots);
+document.addEventListener("transitionend", syncPanelDots);
+document.addEventListener("transitioncancel", syncPanelDots);
+
+new ResizeObserver(invalidateDotLayout).observe(document.body);
+window.addEventListener("resize", invalidateDotLayout);
+document.fonts.ready.then(invalidateDotLayout);
+
+function positionDots(now) {
+  dotsFrame = 0;
+  // A second soft light follows the pointer with a short, bounded lag.
+  const dx = tailX - pointerX;
+  const dy = tailY - pointerY;
+  const distance = Math.hypot(dx, dy);
+  const elapsed = now - lastFrameTime;
+  const lag = reducedMotion.matches || distance < .25 ? 0
+    : Math.min(1, 30 / distance) * Math.exp(-elapsed / 85);
+  tailX = pointerX + dx * lag;
+  tailY = pointerY + dy * lag;
+  lastFrameTime = now;
+  dots.style.setProperty("--tail-x", (tailX - pointerX) + "px");
+  dots.style.setProperty("--tail-y", (tailY - pointerY) + "px");
+  dots.style.setProperty("--x", pointerX + "px");
+  dots.style.setProperty("--y", pointerY + "px");
+  const waveProgress = ripple ? Math.max(0, (now - ripple.start) / rippleDuration) : 0;
+  if (ripple && (waveProgress >= 1 || reducedMotion.matches)) {
+    const touch = ripple.touch;
+    ripple = null;
+    if (touch) hideDots();
+  }
+  drawDotField(waveProgress);
+  if (dots.classList.contains("visible") && (lag > 0 || ripple || movingPanels.size)) scheduleDots();
+}
+
+function scheduleDots() {
+  if (!dotsFrame) dotsFrame = requestAnimationFrame(positionDots);
+}
+
+function hideDots() {
+  ripple = null;
+  dots.classList.remove("visible");
+  cancelAnimationFrame(dotsFrame);
+  dotsFrame = 0;
+}
+
+function revealDots(event) {
+  pointerX = event.clientX;
+  pointerY = event.clientY;
+  if (!dots.classList.contains("visible")) {
+    tailX = pointerX;
+    tailY = pointerY;
+    dots.classList.add("visible");
+  }
+  if (!dotsFrame) lastFrameTime = performance.now();
+
+  scheduleDots();
+}
+
+window.addEventListener("pointermove", event => {
+  if (event.pointerType !== "touch" && hoverPointer.matches) revealDots(event);
+}, { passive: true });
+window.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0 || reducedMotion.matches) return;
+  revealDots(event);
+  ripple = {
+    x: event.pageX, y: event.pageY, start: performance.now(),
+    touch: event.pointerType === "touch"
+  };
+}, { passive: true, capture: true });
+document.documentElement.addEventListener("pointerleave", event => {
+  if (event.pointerType !== "touch") hideDots();
+});
+window.addEventListener("pointercancel", hideDots);
+window.addEventListener("blur", hideDots);
+window.addEventListener("scroll", () => {
+  if (dots.classList.contains("visible")) scheduleDots();
+}, { passive: true });
+
+const portrait = document.querySelector(".print");
+const reverse = portrait.querySelector(".print-back");
+portrait.disabled = false;
+
+portrait.addEventListener("click", () => {
+  const flipped = portrait.getAttribute("aria-pressed") !== "true";
+  portrait.setAttribute("aria-pressed", String(flipped));
+  reverse.setAttribute("aria-hidden", String(!flipped));
+  portrait.setAttribute("aria-label", flipped
+    ? `${reverse.querySelector("span").textContent} Flip back to the portrait.`
+    : "Flip portrait of Dmitry Frolov");
+});
+
+portrait.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "touch") return;
+  const bounds = portrait.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width;
+  const y = (event.clientY - bounds.top) / bounds.height;
+  portrait.style.setProperty("--tilt-x", (0.5 - y) * 24 + "deg");
+  portrait.style.setProperty("--tilt-y", (x - 0.5) * 28 + "deg");
+  portrait.style.setProperty("--press-x", x * 100 + "%");
+  portrait.style.setProperty("--press-y", y * 100 + "%");
+  portrait.style.setProperty("--sheen-position", (75 - x * 50) + "%");
+});
+portrait.addEventListener("pointerleave", () => {
+  portrait.style.removeProperty("--tilt-x");
+  portrait.style.removeProperty("--tilt-y");
+});
+
+const viewer = document.querySelector(".viewer");
+if (typeof viewer.showModal === "function") {
+  const gallery = document.querySelector(".gallery");
+  const title = viewer.querySelector("#viewer-title");
+  const stream = viewer.querySelector(".viewer-stream");
+
+  const header = viewer.querySelector(".viewer-header");
+  const scroller = viewer.querySelector(".viewer-scroll");
+  function syncHeaderShade() {
+    const opacity = Math.min(1, Math.max(0, scroller.scrollTop / 32));
+    header.style.setProperty("--header-shade", opacity);
+  }
+  scroller.addEventListener("scroll", syncHeaderShade, { passive: true });
+
+  // Use the homepage captions as the single source for project names and descriptions.
+  const projects = new Map();
+  for (const card of gallery.querySelectorAll("figure")) {
+    const project = card.querySelector("figcaption strong").textContent.trim();
+    if (!projects.has(project)) projects.set(project, []);
+    projects.get(project).push(card);
+  }
+
+  // Every image in this project shares a width that fits its tallest frame
+  // and stays within the native resolution of its smallest source.
+  function syncProjectSize() {
+    const figures = Array.from(stream.children);
+    for (const property of ["source-width", "image-ratio"]) {
+      const minimum = Math.min(...figures.map(figure =>
+        parseFloat(figure.style.getPropertyValue("--" + property))));
+      viewer.style.setProperty("--project-" + property, property === "source-width" ? minimum + "px" : minimum);
+    }
+  }
+
+  function projectFigure(card, index) {
+    const figure = document.createElement("figure");
+    const link = card.querySelector(".mount");
+    const image = link.querySelector("img").cloneNode(false);
+    image.width = Number(link.dataset.fullWidth || image.width);
+    image.height = Number(link.dataset.fullHeight || image.height);
+    image.src = link.href;
+    image.loading = index < 2 ? "eager" : "lazy";
+    function sizeFigure(width, height) {
+      figure.style.setProperty("--source-width", width + "px");
+      figure.style.setProperty("--image-ratio", width / height);
+      if (figure.parentElement === stream) syncProjectSize();
+    }
+    sizeFigure(Number(image.getAttribute("width")), Number(image.getAttribute("height")));
+    image.addEventListener("load", () => sizeFigure(image.naturalWidth, image.naturalHeight), { once: true });
+
+    const caption = document.createElement("figcaption");
+    caption.textContent = card.querySelector("figcaption span").textContent;
+    const picture = document.createElement("span");
+    picture.className = "viewer-picture";
+    picture.append(image);
+    figure.append(picture, caption);
+    return figure;
+  }
+
+  function setPixelRatio() {
+    viewer.style.setProperty("--pixel-ratio", Math.max(1, window.devicePixelRatio || 1));
+  }
+  window.addEventListener("resize", () => {
+    if (viewer.open) setPixelRatio();
+  });
+
+  const experience = document.querySelector(".experience");
+  const companyLinks = new Map(Array.from(experience.querySelectorAll(".company[data-project]"),
+    link => [link.dataset.project, link]));
+  const projectInfo = header.querySelector(".viewer-identity");
+  const description = header.querySelector("#viewer-description");
+  const website = header.querySelector(".viewer-website");
+
+  const websiteLabel = website.querySelector("span");
+  // The sticky link stays under a stationary mouse even when scrolling
+  // temporarily suspends the browser's native :hover state.
+  scroller.addEventListener("pointermove", event => {
+    website.classList.toggle("is-hovered", event.pointerType !== "touch" && website.contains(event.target));
+  }, { passive: true });
+  const clearWebsiteHover = () => website.classList.remove("is-hovered");
+  scroller.addEventListener("pointerleave", clearWebsiteHover);
+  viewer.addEventListener("close", clearWebsiteHover);
+  window.addEventListener("blur", clearWebsiteHover);
+
+  function openProject(project, cards, selectedCard) {
+    const first = cards[0];
+    const company = companyLinks.get(project);
+    projectInfo.querySelector("img")?.remove();
+    if (company) {
+      const logo = company.querySelector("img").cloneNode();
+      projectInfo.prepend(logo);
+      header.style.setProperty("--project-icon-height", logo.height + "px");
+    } else {
+      header.style.removeProperty("--project-icon-height");
+    }
+    title.textContent = project;
+    description.textContent = company ? company.querySelector("p").textContent : first.dataset.description;
+    const orderedCards = selectedCard ? [selectedCard, ...cards.filter(card => card !== selectedCard)] : cards;
+    stream.replaceChildren(...orderedCards.map(projectFigure));
+    website.href = first.dataset.website;
+    websiteLabel.textContent = first.dataset.linkLabel || website.hostname.replace(/^www\./, "");
+    website.setAttribute("aria-label", project + " — " + websiteLabel.textContent);
+    syncProjectSize();
+    setPixelRatio();
+    viewer.showModal();
+    measureHeader();
+    scroller.scrollTop = 0;
+    syncHeaderShade();
+    // Establish the transparent top-layer state before starting the entrance.
+    viewer.getBoundingClientRect();
+    viewer.classList.add("is-visible");
+  }
+
+  function measureHeader() {
+    if (viewer.open) viewer.style.setProperty("--header-height", header.offsetHeight + "px");
+  }
+  new ResizeObserver(measureHeader).observe(header);
+
+  function handleProjectClick(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a.mount, a.company[data-project]");
+    if (!link) return;
+    const card = link.closest("figure");
+    const project = card ? card.querySelector("figcaption strong").textContent.trim() : link.dataset.project;
+    const cards = projects.get(project);
+    if (!cards?.length || !cards[0].querySelector("a.mount")) return;
+    event.preventDefault();
+    openProject(project, cards, card);
+  }
+  for (const [project, link] of companyLinks) {
+    if (projects.get(project)?.[0].querySelector("a.mount")) link.setAttribute("aria-haspopup", "dialog");
+  }
+  gallery.addEventListener("click", handleProjectClick);
+  experience.addEventListener("click", handleProjectClick);
+  async function closeProject(event) {
+    event.preventDefault();
+    if (!viewer.classList.contains("is-visible")) return;
+    viewer.classList.remove("is-visible");
+    const transitions = viewer.getAnimations().filter(animation => animation.transitionProperty === "opacity");
+    await Promise.allSettled(transitions.map(animation => animation.finished));
+    viewer.close();
+  }
+  viewer.querySelector("form").addEventListener("submit", closeProject);
+  viewer.addEventListener("cancel", closeProject);
+  viewer.addEventListener("click", event => {
+    if (event.target === viewer || event.target === scroller || event.target === stream) closeProject(event);
+  });
+}
