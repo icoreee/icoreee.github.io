@@ -362,6 +362,9 @@ body:has(.viewer.is-visible) > :is(main, footer, .footer-dots, .cursor-dots) {
   filter: blur(12px); transition: filter 180ms ease-out;
 }
 body:has(.viewer[open]) { overflow: hidden; }
+@media (max-width: 650px), (hover: none), (pointer: coarse) {
+  .cursor-dots, .footer-dots { display: none; }
+}
 @media (max-width: 650px) {
   :root { --card-corner: 16px; }
   .viewer { --viewer-gutter: var(--gutter); }

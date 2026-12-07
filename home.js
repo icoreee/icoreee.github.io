@@ -3,7 +3,7 @@ if (new URLSearchParams(location.search).has("review")) {
   const fragment = location.hash.slice(1);
   import("./hops-review.js?v=936582b6546d").then(module => module.unlockHops(fragment));
 }
-const hoverPointer = matchMedia("(any-hover: hover) and (any-pointer: fine)");
+const mobileView = matchMedia("(max-width: 650px), (hover: none), (pointer: coarse)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let tailX = 0;
 let tailY = 0;
@@ -227,9 +227,7 @@ function positionDots(now) {
   dots.style.setProperty("--y", pointerY + "px");
   const waveProgress = ripple ? Math.max(0, (now - ripple.start) / rippleDuration) : 0;
   if (ripple && (waveProgress >= 1 || reducedMotion.matches)) {
-    const touch = ripple.touch;
     ripple = null;
-    if (touch) hideDots();
   }
   drawDotField(waveProgress);
   if (dots.classList.contains("visible") && (lag > 0 || ripple || movingPanels.size)) scheduleDots();
@@ -260,16 +258,15 @@ function revealDots(event) {
 }
 
 window.addEventListener("pointermove", event => {
-  if (event.pointerType !== "touch" && hoverPointer.matches) revealDots(event);
+  if (!mobileView.matches && event.pointerType !== "touch") revealDots(event);
 }, { passive: true });
 window.addEventListener("pointerdown", event => {
+  if (mobileView.matches || event.pointerType === "touch") return;
   if (!event.isPrimary || event.button !== 0 || reducedMotion.matches) return;
   revealDots(event);
-  ripple = {
-    x: event.pageX, y: event.pageY, start: performance.now(),
-    touch: event.pointerType === "touch"
-  };
+  ripple = { x: event.pageX, y: event.pageY, start: performance.now() };
 }, { passive: true, capture: true });
+mobileView.addEventListener("change", hideDots);
 document.documentElement.addEventListener("pointerleave", event => {
   if (event.pointerType !== "touch") hideDots();
 });
@@ -316,6 +313,7 @@ if (typeof viewer.showModal === "function") {
 
   const header = viewer.querySelector(".viewer-header");
   const scroller = viewer.querySelector(".viewer-scroll");
+  const closeButton = viewer.querySelector(".viewer-close");
   function syncHeaderShade() {
     const opacity = Math.min(1, Math.max(0, scroller.scrollTop / 32));
     header.style.setProperty("--header-shade", opacity);
@@ -411,6 +409,8 @@ if (typeof viewer.showModal === "function") {
     website.setAttribute("aria-label", project + " — " + websiteLabel.textContent);
     syncProjectSize();
     setPixelRatio();
+    scroller.autofocus = mobileView.matches;
+    closeButton.autofocus = !mobileView.matches;
     viewer.showModal();
     measureHeader();
     scroller.scrollTop = 0;
