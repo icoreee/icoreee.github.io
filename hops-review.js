@@ -48,8 +48,7 @@ function responsiveImages(slides, key, supportsAvif, supportsWebp) {
       const link = image.closest("a.mount");
       if (!next) {
         image.onerror = null;
-        image.src = slide.thumbnail;
-        if (link) link.href = slide.thumbnail;
+        if (link) link.href = "#hops-work";
         requested.delete(image);
         return;
       }
@@ -67,14 +66,7 @@ function responsiveImages(slides, key, supportsAvif, supportsWebp) {
   }
 
   const size = new ResizeObserver(entries => entries.forEach(entry => fit(entry.target)));
-  function suspend(image) {
-    size.unobserve(image);
-    active.delete(image);
-    requested.delete(image);
-    image.onerror = null;
-    image.src = slides[image.dataset.reviewImage].thumbnail;
-  }
-  const visibility = new IntersectionObserver(entries => {
+  function onVisibility(entries) {
     for (const { target, isIntersecting } of entries) {
       if (!target.isConnected) continue;
       if (isIntersecting) {
@@ -82,10 +74,15 @@ function responsiveImages(slides, key, supportsAvif, supportsWebp) {
         size.observe(target);
         fit(target);
       } else {
-        suspend(target);
+        size.unobserve(target);
+        active.delete(target);
       }
     }
-  }, { rootMargin: "240px" });
+  }
+  // Fetch ahead in each scroll container. Native lazy loading controls decoding.
+  const ahead = { rootMargin: "1500px 0px" };
+  const feed = new IntersectionObserver(onVisibility, ahead);
+  const dialog = new IntersectionObserver(onVisibility, { ...ahead, root: document.querySelector(".viewer-scroll") });
 
   function watchDensity() {
     matchMedia("(resolution: " + window.devicePixelRatio + "dppx)").addEventListener("change", () => {
@@ -95,13 +92,15 @@ function responsiveImages(slides, key, supportsAvif, supportsWebp) {
   }
   watchDensity();
   return {
-    observe(image) {
-      image.src = slides[image.dataset.reviewImage].thumbnail;
-      visibility.observe(image);
+    observe(image, inDialog = false) {
+      (inDialog ? dialog : feed).observe(image);
     },
     unobserve(image) {
-      visibility.unobserve(image);
-      suspend(image);
+      dialog.unobserve(image);
+      size.unobserve(image);
+      active.delete(image);
+      requested.delete(image);
+      image.onerror = null;
     }
   };
 }
@@ -119,16 +118,16 @@ export async function unlockHops(fragment) {
       canDecode("data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoEAAQAAgA0JaQAA3AA/vv9UAA=")
     ]);
     const images = responsiveImages(slides, key, avif, webp);
-    for (const slide of slides) slide.thumbnail = "data:image/jpeg;base64," + slide.preview;
     for (const card of cards) {
       const index = Number(card.dataset.privateSlide);
       const slide = slides[index];
       const link = document.createElement("a");
       const image = new Image(slide.width, slide.height);
-      link.href = slide.thumbnail;
+      link.href = "#hops-work";
       link.className = "mount";
       link.setAttribute("aria-label", "Enlarge Hops — " + slide.caption);
       image.dataset.reviewImage = index;
+      image.loading = "lazy";
       image.decoding = "async";
       image.alt = slide.alt;
       link.append(image);

@@ -20,7 +20,7 @@ const mobileView = matchMedia("(max-width: 650px), (hover: none), (pointer: coar
 let reviewImages;
 if (new URLSearchParams(location.search).has("review")) {
   const fragment = location.hash.slice(1);
-  import("./hops-review.js?v=af4175201df2").then(async module => {
+  import("./hops-review.js?v=9611984920bd").then(async module => {
     reviewImages = await module.unlockHops(fragment);
   });
 }
@@ -428,7 +428,7 @@ if (typeof viewer.showModal === "function") {
     const height = Number(image.getAttribute("height"));
     figure.style.setProperty("--source-width", width + "px");
     figure.style.setProperty("--image-ratio", width / height);
-    if (image.hasAttribute("data-review-image")) reviewImages.observe(image);
+    if (image.hasAttribute("data-review-image")) reviewImages.observe(image, true);
 
     const caption = document.createElement("figcaption");
     caption.textContent = card.querySelector("figcaption span").textContent;

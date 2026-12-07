@@ -204,6 +204,7 @@ section[id], footer[id] { scroll-margin-top: 28px; }
   .company:focus-visible, .mount:focus-visible { outline-offset: -3px; }
 }
 .mount img { display: block; width: 100%; height: auto; }
+img[data-review-image]:not([src]) { visibility: hidden; }
 .mount > picture { display: block; width: 100%; }
 .private-preview {
   cursor: default;
