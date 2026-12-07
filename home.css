@@ -28,13 +28,16 @@ body {
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
 }
-.cursor-dots {
+.cursor-dots, .click-waves {
   display: block; position: fixed; inset: 0; z-index: -1;
   overflow: hidden; pointer-events: none;
 }
-.cursor-dots canvas {
-  position: absolute; width: 224px; height: 224px;
-  transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%));
+.cursor-dots { z-index: -3; }
+.dot-cloud, .click-waves canvas {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.dot-cloud {
   --lobe: radial-gradient(ellipse closest-side, #000 12%, #000c 48%, transparent 100%);
   mask-image: var(--lobe), var(--lobe), var(--lobe);
   mask-size: 122px 108px, 100px 120px, 106px 96px;
@@ -42,15 +45,14 @@ body {
   mask-position: 35% 45%, 60% 35%, 54% 63%;
   opacity: 0; transition: opacity .18s ease-out;
 }
-.cursor-dots.visible canvas { opacity: .8; }
-/* Move the three overlapping pools of light independently of the dot grid. */
+.cursor-dots.visible .dot-cloud { opacity: .8; }
 @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cursor-dots.visible canvas { animation: drift-light 4.8s ease-in-out infinite; }
+  .cursor-dots.visible .dot-cloud { animation: drift-light 4.8s ease-in-out infinite; }
 }
 @keyframes drift-light {
-  0%, 100% { mask-position: 26% 43%, 65% 31%, calc(54% + var(--tail-x, 0px)) calc(70% + var(--tail-y, 0px)); }
-  33% { mask-position: 47% 25%, 72% 58%, calc(32% + var(--tail-x, 0px)) calc(61% + var(--tail-y, 0px)); }
-  67% { mask-position: 62% 56%, 33% 68%, calc(40% + var(--tail-x, 0px)) calc(29% + var(--tail-y, 0px)); }
+  0%, 100% { mask-position: 26% 43%, 65% 31%, 54% 70%; }
+  33% { mask-position: 47% 25%, 72% 58%, 32% 61%; }
+  67% { mask-position: 62% 56%, 33% 68%, 40% 29%; }
 }
 h1, h2, h3, p, ul, figure { margin: 0; }
 h1, h2, h3, strong, button {
@@ -255,10 +257,11 @@ footer {
   align-items: center; gap: clamp(12px, 2vw, 22px); padding-block: 29px 38px;
 }
 .footer-dots {
-  display: block; width: 100%; height: clamp(96px, 14vw, 176px);
+  display: block; position: relative; z-index: -2; width: 100%; height: clamp(96px, 14vw, 176px);
   pointer-events: none; background: var(--black);
   mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 7%) 24%, rgb(0 0 0 / 44%) 65%, black calc(100% - 6px));
 }
+.footer-dots canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--black); }
 footer img { grid-area: mark; }
 footer time { grid-area: year; justify-self: end; color: var(--secondary); }
 .social, .intro-links { flex-wrap: wrap; gap: 8px clamp(12px, 2vw, 22px); }
@@ -391,7 +394,7 @@ footer time { grid-area: year; justify-self: end; color: var(--secondary); }
 .viewer-stream figcaption { color: var(--secondary); flex-wrap: wrap; align-content: start; }
 body:has(.viewer[open]) { overflow: hidden; }
 @media (max-width: 650px), (hover: none), (pointer: coarse) {
-  .cursor-dots, .footer-dots { display: none; }
+  .cursor-dots, .click-waves, .footer-dots { display: none; }
   /* Avoid rasterizing the entire feed behind the dialog during pinch zoom. */
   body:has(.viewer[open]) > :is(main, footer, .footer-dots, .cursor-dots) {
     visibility: hidden;

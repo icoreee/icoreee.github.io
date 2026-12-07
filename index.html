@@ -76,8 +76,8 @@
 
     <!-- STYLES -->
     <link rel="preload" href="fonts/allo/AlloVariable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="home.css?v=dbbef6cc3afe" />
-    <script src="home.js?v=331d160455fa" defer></script>
+    <link rel="stylesheet" href="home.css?v=6c9f2f1c7798" />
+    <script src="home.js?v=2c7731b8dd7b" defer></script>
   </head>
 
   <body id="top">
@@ -104,7 +104,8 @@
     <!-- End Google Tag Manager (noscript) -->
 
     <a class="skip-link" href="#about">Skip to content</a>
-    <div class="cursor-dots" aria-hidden="true"><canvas width="224" height="224"></canvas></div>
+    <div class="cursor-dots" aria-hidden="true"><canvas class="dot-cloud"></canvas></div>
+    <div class="click-waves" aria-hidden="true"></div>
     <main>
       <section class="intro narrow" id="about" aria-labelledby="intro-title">
         <div class="portrait-stage">
@@ -295,14 +296,17 @@
       <img src="favicons/icon.svg" width="32" height="32" alt="Dmitry Frolov" />
       <time datetime="2026">2026</time>
     </footer>
-    <svg class="footer-dots" aria-hidden="true" focusable="false">
-      <defs>
-        <pattern id="dot-grid" width="8" height="8" y="100%" patternUnits="userSpaceOnUse" viewBox="0 0 8 8">
-          <circle cx="4" cy="4" r="1.35" fill="white" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#dot-grid)" />
-    </svg>
+    <div class="footer-dots" aria-hidden="true">
+      <svg width="100%" height="100%" focusable="false">
+        <defs>
+          <pattern id="dot-grid" width="8" height="8" y="100%" patternUnits="userSpaceOnUse" viewBox="0 0 8 8">
+            <circle cx="4" cy="4" r="1.35" fill="white" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#dot-grid)" />
+      </svg>
+      <canvas hidden></canvas>
+    </div>
     <dialog class="viewer" closedby="none" aria-labelledby="viewer-title" aria-describedby="viewer-description">
       <div class="viewer-scroll" tabindex="0" role="region" aria-label="Project gallery">
         <header class="viewer-header">

@@ -25,25 +25,27 @@ if (new URLSearchParams(location.search).has("review")) {
   });
 }
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let tailX = 0;
-let tailY = 0;
-let lastFrameTime = 0;
 let pointerX = 0;
 let pointerY = 0;
 let dotsFrame = 0;
 
 const dotCanvas = dots.querySelector("canvas");
-const ink = dotCanvas.getContext("2d");
-const fieldSize = 224;
+const waveLayer = document.querySelector(".click-waves");
+const lightSize = 240;
 const footerGrid = document.querySelector("#dot-grid");
 const gridStep = footerGrid.width.baseVal.value;
 const dotRadius = footerGrid.querySelector("circle").r.baseVal.value;
+const footerCanvas = document.querySelector(".footer-dots canvas");
 let gridOriginY = 0;
 const edgeReach = 26;
 let outlines = [];
 let layoutChanged = true;
-let ripple = null;
-const rippleDuration = 440;
+const clickWaves = [];
+const waveRadius = 105;
+const waveSpeed = 0.22; // CSS pixels per millisecond
+const crestDuration = 110;
+const springDuration = 700;
+const waveLifetime = waveRadius / waveSpeed + springDuration;
 const movingPanels = new Set();
 
 // A small Gaussian sprite diffuses each dot beneath the glass, preserving its brightness.
@@ -107,16 +109,77 @@ function measureOutlines() {
   layoutChanged = false;
 }
 
-function drawDotField(waveProgress) {
+// A radial impulse reaches each grid point in turn. Its damped spring
+// crosses the resting position on the way back; successive clicks add up.
+function moveDot(point, x, y, now) {
+  point.x = x;
+  point.y = y;
+  for (const wave of clickWaves) {
+    const dx = x - wave.x, dy = y - wave.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    if (!distance || distance >= waveRadius) continue;
+    const age = now - wave.start - distance / waveSpeed;
+    if (age <= 0 || age >= springDuration) continue;
+    const spring = Math.sin(age / 44) * Math.exp(-age / 135);
+    const shift = 22 * spring * (1 - distance / waveRadius) ** 2 / distance;
+    point.x += dx * shift;
+    point.y += dy * shift;
+  }
+}
+
+function drawFooterWave(now) {
+  if (!clickWaves.length) {
+    footerCanvas.hidden = true;
+    return;
+  }
+  const bounds = footerGrid.ownerSVGElement.getBoundingClientRect();
+  const top = bounds.top + window.scrollY, left = bounds.left + window.scrollX;
+  if (bounds.top >= innerHeight || bounds.bottom <= 0 ||
+      !clickWaves.some(wave => wave.y + waveRadius >= top && wave.y - waveRadius <= top + bounds.height)) {
+    footerCanvas.hidden = true;
+    return;
+  }
+  const ctx = footerCanvas.getContext("2d");
+  if (!ctx) return;
+  const scale = Math.min(window.devicePixelRatio || 1, 3);
+  const width = Math.round(bounds.width * scale), height = Math.round(bounds.height * scale);
+  if (footerCanvas.width !== width) footerCanvas.width = width;
+  if (footerCanvas.height !== height) footerCanvas.height = height;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, bounds.width, bounds.height);
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  const point = { x: 0, y: 0 };
+  for (let y = bounds.height % gridStep - gridStep / 2; y < bounds.height; y += gridStep) {
+    for (let x = gridStep / 2; x < bounds.width; x += gridStep) {
+      moveDot(point, left + x, top + y, now);
+      ctx.moveTo(point.x - left + dotRadius, point.y - top);
+      ctx.arc(point.x - left, point.y - top, dotRadius, 0, 2 * Math.PI);
+    }
+  }
+  ctx.fill();
+  footerCanvas.hidden = false;
+}
+
+function drawDotField(now, wave) {
+  const fieldSize = wave ? 2 * (waveRadius + gridStep) : lightSize;
+  const canvas = wave ? wave.canvas : dotCanvas;
+  const ink = canvas.getContext("2d");
   if (!ink) return;
   if (layoutChanged) measureOutlines();
   const scale = Math.min(window.devicePixelRatio || 1, 3);
   const pixels = Math.round(fieldSize * scale);
-  if (dotCanvas.width !== pixels) dotCanvas.width = dotCanvas.height = pixels;
+  if (canvas.width !== pixels || canvas.height !== pixels) {
+    canvas.width = canvas.height = pixels;
+    canvas.style.width = canvas.style.height = fieldSize + "px";
+  }
   ink.setTransform(pixels / fieldSize, 0, 0, pixels / fieldSize, 0, 0);
   ink.clearRect(0, 0, fieldSize, fieldSize);
-  const cx = pointerX + window.scrollX;
-  const cy = pointerY + window.scrollY;
+  const headX = pointerX + window.scrollX, headY = pointerY + window.scrollY;
+  const cx = wave ? wave.x : headX;
+  const cy = wave ? wave.y : headY;
+  canvas.style.left = (cx - window.scrollX) + "px";
+  canvas.style.top = (cy - window.scrollY) + "px";
   const left = cx - fieldSize / 2;
   const top = cy - fieldSize / 2;
   const nearby = outlines.filter(o => {
@@ -127,22 +190,21 @@ function drawDotField(waveProgress) {
     return o.reveal > 0;
   });
 
-  ink.fillStyle = "#999";
+  ink.fillStyle = wave ? "#fff" : "#999";
   ink.beginPath();
+  const point = { x: 0, y: 0 };
   const firstRow = gridOriginY + Math.floor((top - gridOriginY) / gridStep) * gridStep + gridStep / 2;
   for (let y = firstRow; y < top + fieldSize + gridStep; y += gridStep) {
     for (let x = Math.floor(left / gridStep) * gridStep + gridStep / 2; x < left + fieldSize + gridStep; x += gridStep) {
-      let warpedX = x, warpedY = y;
-      if (ripple) {
-        const dx = x - ripple.x, dy = y - ripple.y;
-        const radius = Math.hypot(dx, dy);
-        const phase = (radius - waveProgress * fieldSize / 2) / 22;
-        if (radius > 0 && Math.abs(phase) < 1) {
-          const shift = 9 * (1 - waveProgress) * Math.sin(Math.PI * phase) * (1 - phase * phase);
-          warpedX += dx / radius * shift;
-          warpedY += dy / radius * shift;
-        }
+      let light = 1;
+      if (wave) {
+        const distance = Math.hypot(x - cx, y - cy);
+        const age = now - wave.start - distance / waveSpeed;
+        if (age <= 0 || age >= crestDuration || distance >= waveRadius) continue;
+        light = Math.sin(Math.PI * age / crestDuration) ** 2 * Math.min(1, (waveRadius - distance) / 32);
       }
+      moveDot(point, x, y, now);
+      const warpedX = point.x, warpedY = point.y;
       let nearest = edgeReach, nx = 0, ny = 0, softness = 0;
       let panelX = 0, panelY = 0, panelWeight = 0;
       for (const o of nearby) {
@@ -190,24 +252,30 @@ function drawDotField(waveProgress) {
         }
       }
       if (nearest < -2) continue;
-      const proximity = Math.max(0, 1 - Math.hypot(x - cx, y - cy) / (fieldSize / 2));
+      const proximity = Math.max(0, 1 - Math.hypot(x - headX, y - headY) / 112);
       const edgeStrength = (1 - nearest / edgeReach) ** 2;
       const weight = Math.max(1, panelWeight);
       const px = warpedX - left + 8 * proximity * (nx * edgeStrength + panelX / weight);
       const py = warpedY - top + 8 * proximity * (ny * edgeStrength + panelY / weight);
-      if (softness > 0) {
+      if (softness > 0 && !wave) {
         ink.globalAlpha = softness;
         ink.drawImage(softDot, px - 6, py - 6, 12, 12);
         ink.globalAlpha = 1;
       }
-      const sharpRadius = dotRadius * Math.sqrt(1 - softness);
+      const sharpRadius = dotRadius * Math.sqrt(1 - softness) * (wave ? 1 + .35 * light : 1);
       if (sharpRadius > 0) {
+        if (wave) {
+          ink.globalAlpha = light * (1 - softness);
+          ink.beginPath();
+        }
         ink.moveTo(px + sharpRadius, py);
         ink.arc(px, py, sharpRadius, 0, 2 * Math.PI);
+        if (wave) ink.fill();
       }
     }
   }
-  ink.fill();
+  if (!wave) ink.fill();
+  ink.globalAlpha = 1;
 }
 
 function invalidateDotLayout() {
@@ -231,26 +299,14 @@ document.fonts.ready.then(invalidateDotLayout);
 
 function positionDots(now) {
   dotsFrame = 0;
-  // A second soft light follows the pointer with a short, bounded lag.
-  const dx = tailX - pointerX;
-  const dy = tailY - pointerY;
-  const distance = Math.hypot(dx, dy);
-  const elapsed = now - lastFrameTime;
-  const lag = reducedMotion.matches || distance < .25 ? 0
-    : Math.min(1, 30 / distance) * Math.exp(-elapsed / 85);
-  tailX = pointerX + dx * lag;
-  tailY = pointerY + dy * lag;
-  lastFrameTime = now;
-  dots.style.setProperty("--tail-x", (tailX - pointerX) + "px");
-  dots.style.setProperty("--tail-y", (tailY - pointerY) + "px");
-  dots.style.setProperty("--x", pointerX + "px");
-  dots.style.setProperty("--y", pointerY + "px");
-  const waveProgress = ripple ? Math.max(0, (now - ripple.start) / rippleDuration) : 0;
-  if (ripple && (waveProgress >= 1 || reducedMotion.matches)) {
-    ripple = null;
+  while (clickWaves.length && now - clickWaves[0].start >= waveLifetime) clickWaves.shift().canvas.remove();
+  drawDotField(now);
+  drawFooterWave(now);
+  for (const wave of clickWaves) {
+    if (now - wave.start <= waveRadius / waveSpeed + crestDuration) drawDotField(now, wave);
+    else wave.canvas.hidden = true;
   }
-  drawDotField(waveProgress);
-  if (dots.classList.contains("visible") && (lag > 0 || ripple || movingPanels.size)) scheduleDots();
+  if (dots.classList.contains("visible") && (clickWaves.length || movingPanels.size)) scheduleDots();
 }
 
 function scheduleDots() {
@@ -258,7 +314,9 @@ function scheduleDots() {
 }
 
 function hideDots() {
-  ripple = null;
+  for (const wave of clickWaves) wave.canvas.remove();
+  clickWaves.length = 0;
+  footerCanvas.hidden = true;
   dots.classList.remove("visible");
   cancelAnimationFrame(dotsFrame);
   dotsFrame = 0;
@@ -267,13 +325,7 @@ function hideDots() {
 function revealDots(event) {
   pointerX = event.clientX;
   pointerY = event.clientY;
-  if (!dots.classList.contains("visible")) {
-    tailX = pointerX;
-    tailY = pointerY;
-    dots.classList.add("visible");
-  }
-  if (!dotsFrame) lastFrameTime = performance.now();
-
+  dots.classList.add("visible");
   scheduleDots();
 }
 
@@ -284,9 +336,13 @@ window.addEventListener("pointerdown", event => {
   if (mobileView.matches || event.pointerType === "touch") return;
   if (!event.isPrimary || event.button !== 0 || reducedMotion.matches) return;
   revealDots(event);
-  ripple = { x: event.pageX, y: event.pageY, start: performance.now() };
+  if (clickWaves.length >= 4) clickWaves.shift().canvas.remove();
+  const canvas = document.createElement("canvas");
+  waveLayer.append(canvas);
+  clickWaves.push({ x: event.pageX, y: event.pageY, start: performance.now(), canvas });
 }, { passive: true, capture: true });
 mobileView.addEventListener("change", hideDots);
+reducedMotion.addEventListener("change", hideDots);
 document.documentElement.addEventListener("pointerleave", event => {
   if (event.pointerType !== "touch") hideDots();
 });
