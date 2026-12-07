@@ -187,11 +187,10 @@ section[id], footer[id] { scroll-margin-top: 28px; }
 }
 @supports not (corner-shape: squircle) {
   /* Keep the same superellipse corners on cards of different aspect ratios. */
-  .company, .mount, .viewer-picture {
+  :root {
     --corner-mask: url("img/squircle.svg");
     --tile: calc(2 * var(--card-corner));
-    border-radius: 0;
-    mask:
+    --card-mask:
       linear-gradient(black, black) center / calc(100% - var(--tile)) 100% no-repeat,
       linear-gradient(black, black) center / 100% calc(100% - var(--tile)) no-repeat,
       var(--corner-mask) top left / var(--tile) var(--tile) no-repeat,
@@ -199,6 +198,7 @@ section[id], footer[id] { scroll-margin-top: 28px; }
       var(--corner-mask) bottom left / var(--tile) var(--tile) no-repeat,
       var(--corner-mask) bottom right / var(--tile) var(--tile) no-repeat;
   }
+  .company, .mount, .viewer-picture { border-radius: 0; mask: var(--card-mask); }
   .company:focus-visible, .mount:focus-visible { outline-offset: -3px; }
 }
 .mount img { display: block; width: 100%; height: auto; }
@@ -280,6 +280,34 @@ footer time { grid-area: year; justify-self: end; color: var(--secondary); }
   opacity: 0; transition: opacity 140ms ease-in;
 }
 .viewer.is-visible { opacity: 1; transition: opacity 260ms ease-out 60ms; }
+:root.moving-project-frame { --project-motion: 220ms; }
+.moving-project-frame .viewer,
+:root.moving-project-frame .viewer::backdrop {
+  transition: none;
+}
+.moving-project-frame::view-transition-group(root),
+::view-transition-group(project-frame) {
+  animation-duration: var(--project-motion);
+  animation-timing-function: cubic-bezier(.25, .75, .25, 1);
+}
+::view-transition-image-pair(project-frame) {
+  overflow: hidden;
+  border-radius: var(--card-corner);
+  corner-shape: squircle;
+}
+@supports not (corner-shape: squircle) {
+  ::view-transition-image-pair(project-frame) { border-radius: 0; mask: var(--card-mask); }
+}
+::view-transition-old(project-frame),
+::view-transition-new(project-frame) {
+  height: 100%; object-fit: cover; mix-blend-mode: normal;
+}
+::view-transition-old(project-frame) { animation: none; }
+::view-transition-new(project-frame) { animation: project-frame-in var(--project-motion) ease-out both; }
+@keyframes project-frame-in {
+  0%, 45% { opacity: 0; }
+  100% { opacity: 1; }
+}
 .viewer-header {
   position: sticky; top: 0; z-index: 1; display: grid; align-items: center;
   min-height: calc(var(--header-top) + var(--close-size) + 10px);
@@ -324,6 +352,8 @@ footer time { grid-area: year; justify-self: end; color: var(--secondary); }
 .viewer::backdrop {
   opacity: 0; transition: opacity 140ms ease-in;
   background: rgb(0 0 0 / 78%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 .viewer.is-visible::backdrop { opacity: 1; transition: opacity 180ms ease-out; }
 .viewer-close {
@@ -359,23 +389,20 @@ footer time { grid-area: year; justify-self: end; color: var(--secondary); }
 .viewer-stream img { display: block; width: 100%; height: auto; }
 .viewer-picture { display: block; position: relative; width: 100%; overflow: hidden; }
 .viewer-stream figcaption { color: var(--secondary); flex-wrap: wrap; align-content: start; }
-body:has(.viewer[open]) > :is(main, footer, .footer-dots, .cursor-dots) { transition: filter 140ms ease-in; }
-body:has(.viewer.is-visible) > :is(main, footer, .footer-dots, .cursor-dots) {
-  filter: blur(12px); transition: filter 180ms ease-out;
-}
 body:has(.viewer[open]) { overflow: hidden; }
 @media (max-width: 650px), (hover: none), (pointer: coarse) {
   .cursor-dots, .footer-dots { display: none; }
   /* Avoid rasterizing the entire feed behind the dialog during pinch zoom. */
   body:has(.viewer[open]) > :is(main, footer, .footer-dots, .cursor-dots) {
-    visibility: hidden; filter: none; transition: none;
+    visibility: hidden;
   }
-  .viewer::backdrop { background: var(--black); }
+  .viewer::backdrop { background: var(--black); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .viewer-header::before {
     background: rgb(8 8 8 / 92%); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   @supports not (corner-shape: squircle) {
     .company, .mount, .viewer-picture { mask: none; border-radius: var(--card-corner); }
+    ::view-transition-image-pair(project-frame) { mask: none; border-radius: var(--card-corner); }
   }
 }
 @media (max-width: 650px), (pointer: coarse) and (max-height: 650px) {

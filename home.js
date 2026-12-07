@@ -392,6 +392,8 @@ if (typeof viewer.showModal === "function") {
     link => [link.dataset.project, link]));
   const projectInfo = header.querySelector(".viewer-identity");
   const projectColumn = header.querySelector(".viewer-project");
+  let openingCard;
+  let frameTransition;
   const description = header.querySelector("#viewer-description");
   const website = header.querySelector(".viewer-website");
 
@@ -449,6 +451,32 @@ if (typeof viewer.showModal === "function") {
   }
   new ResizeObserver(fitPublicImages).observe(projectColumn);
 
+  function canMoveFrame(frame) {
+    if (!frame || !document.startViewTransition || reducedMotion.matches || window.visualViewport?.scale > 1) return false;
+    const bounds = frame.getBoundingClientRect();
+    return bounds.bottom > 0 && bounds.top < window.innerHeight;
+  }
+
+  function moveFrame(from, update) {
+    // Capture the image itself. The moving frame supplies the corner once,
+    // instead of crossfading two baked-in corners at different scales.
+    const source = from.querySelector("img");
+    let to;
+    document.documentElement.classList.add("moving-project-frame");
+    source.style.viewTransitionName = "project-frame";
+    frameTransition = document.startViewTransition(() => {
+      source.style.removeProperty("view-transition-name");
+      to = update().querySelector("img");
+      to.style.viewTransitionName = "project-frame";
+    });
+    frameTransition.finished.finally(() => {
+      source.style.removeProperty("view-transition-name");
+      to?.style.removeProperty("view-transition-name");
+      document.documentElement.classList.remove("moving-project-frame");
+      frameTransition = null;
+    });
+  }
+
   function handleProjectClick(event) {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest("a.mount, a.company[data-project]");
@@ -458,23 +486,45 @@ if (typeof viewer.showModal === "function") {
     const cards = projects.get(project);
     if (!cards?.length || !cards[0].querySelector("a.mount")) return;
     event.preventDefault();
+    if (frameTransition || viewer.open) return;
     scroller.toggleAttribute("data-pointer-open", mobileView.matches && event.detail > 0);
-    openProject(project, cards, card);
+    openingCard = card ? link : null;
+    if (canMoveFrame(openingCard)) {
+      moveFrame(openingCard, () => {
+        openProject(project, cards, card);
+        return stream.querySelector(".viewer-picture");
+      });
+    } else {
+      openProject(project, cards, card);
+    }
   }
   for (const [project, link] of companyLinks) {
     if (projects.get(project)?.[0].querySelector("a.mount")) link.setAttribute("aria-haspopup", "dialog");
   }
   gallery.addEventListener("click", handleProjectClick);
   experience.addEventListener("click", handleProjectClick);
-  async function closeProject(event) {
-    event.preventDefault();
-    if (!viewer.classList.contains("is-visible")) return;
-    viewer.classList.remove("is-visible");
-    const transitions = viewer.getAnimations().filter(animation => animation.transitionProperty === "opacity");
-    await Promise.allSettled(transitions.map(animation => animation.finished));
+  function finishClose() {
     viewer.close();
     for (const image of stream.querySelectorAll("[data-review-image]")) reviewImages.unobserve(image);
     stream.replaceChildren();
+  }
+  async function closeProject(event) {
+    event.preventDefault();
+    if (frameTransition) await frameTransition.finished;
+    if (!viewer.classList.contains("is-visible")) return;
+    const first = stream.querySelector(".viewer-picture");
+    if (canMoveFrame(openingCard) && canMoveFrame(first)) {
+      moveFrame(first, () => {
+        viewer.classList.remove("is-visible");
+        finishClose();
+        return openingCard;
+      });
+    } else {
+      viewer.classList.remove("is-visible");
+      const transitions = viewer.getAnimations().filter(animation => animation.transitionProperty === "opacity");
+      await Promise.allSettled(transitions.map(animation => animation.finished));
+      finishClose();
+    }
   }
   viewer.querySelector("form").addEventListener("submit", closeProject);
   viewer.addEventListener("cancel", event => event.preventDefault());
