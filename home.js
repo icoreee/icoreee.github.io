@@ -1,9 +1,12 @@
 const dots = document.querySelector(".cursor-dots");
+const mobileView = matchMedia("(max-width: 650px), (hover: none), (pointer: coarse)");
+let reviewImages;
 if (new URLSearchParams(location.search).has("review")) {
   const fragment = location.hash.slice(1);
-  import("./hops-review.js?v=936582b6546d").then(module => module.unlockHops(fragment));
+  import("./hops-review.js?v=ee3c7dfddccc").then(async module => {
+    reviewImages = await module.unlockHops(fragment);
+  });
 }
-const mobileView = matchMedia("(max-width: 650px), (hover: none), (pointer: coarse)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let tailX = 0;
 let tailY = 0;
@@ -340,21 +343,15 @@ if (typeof viewer.showModal === "function") {
     }
   }
 
-  function projectFigure(card, index) {
+  function projectFigure(card) {
     const figure = document.createElement("figure");
     const link = card.querySelector(".mount");
     const image = link.querySelector("img").cloneNode(false);
-    image.width = Number(link.dataset.fullWidth || image.width);
-    image.height = Number(link.dataset.fullHeight || image.height);
-    image.src = link.href;
-    image.loading = index < 2 ? "eager" : "lazy";
-    function sizeFigure(width, height) {
-      figure.style.setProperty("--source-width", width + "px");
-      figure.style.setProperty("--image-ratio", width / height);
-      if (figure.parentElement === stream) syncProjectSize();
-    }
-    sizeFigure(Number(image.getAttribute("width")), Number(image.getAttribute("height")));
-    image.addEventListener("load", () => sizeFigure(image.naturalWidth, image.naturalHeight), { once: true });
+    const width = Number(image.getAttribute("width"));
+    const height = Number(image.getAttribute("height"));
+    figure.style.setProperty("--source-width", width + "px");
+    figure.style.setProperty("--image-ratio", width / height);
+    if (image.hasAttribute("data-review-image")) reviewImages.observe(image);
 
     const caption = document.createElement("figcaption");
     caption.textContent = card.querySelector("figcaption span").textContent;
@@ -376,6 +373,7 @@ if (typeof viewer.showModal === "function") {
   const companyLinks = new Map(Array.from(experience.querySelectorAll(".company[data-project]"),
     link => [link.dataset.project, link]));
   const projectInfo = header.querySelector(".viewer-identity");
+  const projectColumn = header.querySelector(".viewer-project");
   const description = header.querySelector("#viewer-description");
   const website = header.querySelector(".viewer-website");
 
@@ -414,6 +412,7 @@ if (typeof viewer.showModal === "function") {
     closeButton.autofocus = !mobileView.matches;
     viewer.showModal();
     measureHeader();
+    fitPublicImages();
     scroller.scrollTop = 0;
     syncHeaderShade();
     // Establish the transparent top-layer state before starting the entrance.
@@ -425,6 +424,12 @@ if (typeof viewer.showModal === "function") {
     if (viewer.open) viewer.style.setProperty("--header-height", header.offsetHeight + "px");
   }
   new ResizeObserver(measureHeader).observe(header);
+  function fitPublicImages() {
+    if (!viewer.open) return;
+    const sizes = Math.ceil(projectColumn.getBoundingClientRect().width) + "px";
+    for (const image of stream.querySelectorAll("img[srcset]")) image.sizes = sizes;
+  }
+  new ResizeObserver(fitPublicImages).observe(projectColumn);
 
   function handleProjectClick(event) {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -450,6 +455,8 @@ if (typeof viewer.showModal === "function") {
     const transitions = viewer.getAnimations().filter(animation => animation.transitionProperty === "opacity");
     await Promise.allSettled(transitions.map(animation => animation.finished));
     viewer.close();
+    for (const image of stream.querySelectorAll("[data-review-image]")) reviewImages.unobserve(image);
+    stream.replaceChildren();
   }
   viewer.querySelector("form").addEventListener("submit", closeProject);
   viewer.addEventListener("cancel", event => event.preventDefault());
