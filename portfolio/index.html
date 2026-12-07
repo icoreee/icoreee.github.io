@@ -24,7 +24,7 @@
         if (!phrase) return "/#works";
         if (!/^[a-z]{3,5}(?:-[a-z]{3,5}){6}$/.test(phrase)) return "/?review";
 
-        const response = await fetch("./access.bin");
+        const response = await fetch("./invitation.bin");
         if (!response.ok) throw new Error("Review access unavailable");
         const envelope = new Uint8Array(await response.arrayBuffer());
         const password = await crypto.subtle.importKey("raw", new TextEncoder().encode(phrase), "PBKDF2", false, ["deriveKey"]);
@@ -35,7 +35,10 @@
         const raw = await crypto.subtle.decrypt(
           { name: "AES-GCM", iv: envelope.slice(16, 28) }, wrappingKey, envelope.slice(28)
         );
-        const key = btoa(String.fromCharCode(...new Uint8Array(raw))).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+        const { key, sharePath } = JSON.parse(new TextDecoder().decode(raw));
+        if (location.hostname === "frolov.work") {
+          history.replaceState(null, "", sharePath);
+        }
         return "/?review#" + key;
       }
 
