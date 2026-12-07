@@ -313,6 +313,7 @@ if (typeof viewer.showModal === "function") {
 
   const header = viewer.querySelector(".viewer-header");
   const scroller = viewer.querySelector(".viewer-scroll");
+  viewer.addEventListener("keydown", () => scroller.removeAttribute("data-pointer-open"));
   const closeButton = viewer.querySelector(".viewer-close");
   function syncHeaderShade() {
     const opacity = Math.min(1, Math.max(0, scroller.scrollTop / 32));
@@ -434,6 +435,7 @@ if (typeof viewer.showModal === "function") {
     const cards = projects.get(project);
     if (!cards?.length || !cards[0].querySelector("a.mount")) return;
     event.preventDefault();
+    scroller.toggleAttribute("data-pointer-open", mobileView.matches && event.detail > 0);
     openProject(project, cards, card);
   }
   for (const [project, link] of companyLinks) {

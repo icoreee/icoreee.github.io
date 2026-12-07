@@ -308,6 +308,7 @@ footer time { grid-area: year; justify-self: end; color: var(--secondary); }
 }
 .viewer-scroll { height: 100%; overflow: auto; overscroll-behavior: contain; }
 .viewer-scroll:focus-visible { outline-offset: -2px; }
+.viewer-scroll[data-pointer-open]:focus { outline: none; }
 .viewer-website {
   --hover-bg: #2c2c2a;
   display: inline-flex; align-items: center; gap: 6px; flex: none;
