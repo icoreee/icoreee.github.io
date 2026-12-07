@@ -111,7 +111,7 @@ export async function unlockHops(fragment) {
     if (!/^[\w-]{43}$/.test(fragment)) throw new Error("Missing key");
     const raw = atob(fragment.replace(/-/g, "+").replace(/_/g, "/"));
     const key = await crypto.subtle.importKey("raw", Uint8Array.from(raw, c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
-    const data = await decryptFile(key, "img/work/review-images/index-v2.bin");
+    const data = await decryptFile(key, "img/work/review-images/index-6fdaa9c34f20.bin");
     const slides = JSON.parse(new TextDecoder().decode(data));
     const [avif, webp] = await Promise.all([
       canDecode("data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAABAAAAAQAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBIAAAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIOAR9pAQ0GkAyExeCYwTCSSSTIIAAkD61sYLOeKA="),

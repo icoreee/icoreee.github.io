@@ -263,7 +263,7 @@ footer {
   mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 7%) 24%, rgb(0 0 0 / 44%) 65%, black calc(100% - 6px));
 }
 .footer-dots canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--black); }
-footer img { grid-area: mark; }
+.footer-mark { grid-area: mark; justify-self: start; display: inline-flex; }
 footer time { grid-area: year; justify-self: end; color: var(--secondary); }
 .social, .intro-links { flex-wrap: wrap; gap: 8px clamp(12px, 2vw, 22px); }
 .social { grid-area: contacts; justify-content: flex-end; }
@@ -443,4 +443,21 @@ body:has(.viewer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, .viewer::backdrop { transition: none !important; }
   .print { --tilt-x: 0deg !important; --tilt-y: 0deg !important; }
+}
+
+:is(.mount, .viewer-picture):has(img[data-mat-window]) {
+  background-color: #bd755f;
+  background-image: url('img/work/zencoder/paper.png?v=4cdf5def9b49'), linear-gradient(160deg, #c8886b 0%, #bd755f 44%, #a65044 100%);
+  background-size: 64px 64px, 100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+.fx-surface { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+:where(.mount,.viewer-picture):has(.fx-surface) { position:relative; isolation:isolate; }
+:where(.mount,.viewer-picture):has(.fx-surface) img[data-mat-window] { position:relative; z-index:1; }
+/* Match the WebGL wash at rest, including on touch and reduced-motion devices. */
+:is(.mount,.viewer-picture):has(img[data-mat-window]):not(:has(> .fx-surface)) {
+  background-image: radial-gradient(ellipse var(--wash-rx,60%) 100% at var(--wash-cx,22%) var(--wash-cy,9%),var(--wash-stops)),
+    url('img/work/zencoder/paper.png?v=4cdf5def9b49'), linear-gradient(160deg,#c8886b 0%,#bd755f 44%,#a65044 100%);
+  background-size: 100% 100%, 64px 64px, 100% 100%;
+  background-repeat:no-repeat, repeat, no-repeat;
 }

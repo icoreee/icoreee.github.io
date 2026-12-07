@@ -20,7 +20,13 @@ const mobileView = matchMedia("(max-width: 650px), (hover: none), (pointer: coar
 let reviewImages;
 if (new URLSearchParams(location.search).has("review")) {
   const fragment = location.hash.slice(1);
-  import("./hops-review.js?v=9611984920bd").then(async module => {
+  // The private review URL keeps its access key in the fragment.
+  document.querySelector(".footer-mark").addEventListener("click", event => {
+    event.preventDefault();
+    document.body.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  });
+  import("./hops-review.js?v=83d674583a5d").then(async module => {
     reviewImages = await module.unlockHops(fragment);
   });
 }
@@ -95,7 +101,7 @@ function measureOutlines() {
 
   // Follow each rendered line, including short last lines, rather than its full column.
   const range = document.createRange();
-  for (const label of document.querySelectorAll("main h1, main h2, .intro-copy p, .intro-links a, .gallery figcaption, footer a, footer time")) {
+  for (const label of document.querySelectorAll("main h1, main h2, .intro-copy p, .intro-links a, .gallery figcaption, footer .social a, footer time")) {
     const words = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
     while (words.nextNode()) {
       if (!words.currentNode.textContent.trim()) continue;
