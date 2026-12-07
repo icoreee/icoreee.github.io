@@ -378,8 +378,10 @@ body:has(.viewer[open]) { overflow: hidden; }
     .company, .mount, .viewer-picture { mask: none; border-radius: var(--card-corner); }
   }
 }
+@media (max-width: 650px), (pointer: coarse) and (max-height: 650px) {
+  :root { --card-corner: 12px; }
+}
 @media (max-width: 650px) {
-  :root { --card-corner: 16px; }
   .viewer { --viewer-gutter: var(--gutter); }
   .viewer-stream { gap: 24px; }
   .viewer-stream figure:first-child .viewer-picture { margin-top: 0; }
