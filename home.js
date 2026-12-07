@@ -452,8 +452,5 @@ if (typeof viewer.showModal === "function") {
     viewer.close();
   }
   viewer.querySelector("form").addEventListener("submit", closeProject);
-  viewer.addEventListener("cancel", closeProject);
-  viewer.addEventListener("click", event => {
-    if (event.target === viewer || event.target === scroller || event.target === stream) closeProject(event);
-  });
+  viewer.addEventListener("cancel", event => event.preventDefault());
 }
