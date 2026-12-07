@@ -1,9 +1,26 @@
+// Native picture selection skips unsupported codecs. Also fall back if the
+// selected file fails to load or decode in either the feed or the dialog.
+document.addEventListener("error", event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.parentElement?.matches("picture")) return;
+  const failed = image.currentSrc;
+  if (!failed) return;
+  for (const source of image.parentElement.querySelectorAll("source[srcset]")) {
+    const matches = source.srcset.split(",").some(candidate =>
+      new URL(candidate.trim().split(/\s+/)[0], document.baseURI).href === failed);
+    if (matches) {
+      source.remove();
+      break;
+    }
+  }
+}, true);
+
 const dots = document.querySelector(".cursor-dots");
 const mobileView = matchMedia("(max-width: 650px), (hover: none), (pointer: coarse)");
 let reviewImages;
 if (new URLSearchParams(location.search).has("review")) {
   const fragment = location.hash.slice(1);
-  import("./hops-review.js?v=ee3c7dfddccc").then(async module => {
+  import("./hops-review.js?v=af4175201df2").then(async module => {
     reviewImages = await module.unlockHops(fragment);
   });
 }
@@ -346,7 +363,11 @@ if (typeof viewer.showModal === "function") {
   function projectFigure(card) {
     const figure = document.createElement("figure");
     const link = card.querySelector(".mount");
+    const picture = document.createElement("picture");
+    picture.className = "viewer-picture";
+    for (const source of link.querySelectorAll("source")) picture.append(source.cloneNode(false));
     const image = link.querySelector("img").cloneNode(false);
+    picture.append(image);
     const width = Number(image.getAttribute("width"));
     const height = Number(image.getAttribute("height"));
     figure.style.setProperty("--source-width", width + "px");
@@ -355,9 +376,6 @@ if (typeof viewer.showModal === "function") {
 
     const caption = document.createElement("figcaption");
     caption.textContent = card.querySelector("figcaption span").textContent;
-    const picture = document.createElement("span");
-    picture.className = "viewer-picture";
-    picture.append(image);
     figure.append(picture, caption);
     return figure;
   }
@@ -427,7 +445,7 @@ if (typeof viewer.showModal === "function") {
   function fitPublicImages() {
     if (!viewer.open) return;
     const sizes = Math.ceil(projectColumn.getBoundingClientRect().width) + "px";
-    for (const image of stream.querySelectorAll("img[srcset]")) image.sizes = sizes;
+    for (const source of stream.querySelectorAll("source[srcset]")) source.sizes = sizes;
   }
   new ResizeObserver(fitPublicImages).observe(projectColumn);
 

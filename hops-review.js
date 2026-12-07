@@ -5,38 +5,65 @@ async function decryptFile(key, url) {
   return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.subarray(0, 12) }, key, bytes.subarray(12));
 }
 
-function responsiveImages(slides, key) {
+function canDecode(dataUrl) {
+  const image = new Image();
+  return new Promise(resolve => {
+    image.onload = () => resolve(true);
+    image.onerror = () => resolve(false);
+    image.src = dataUrl;
+  });
+}
+
+function responsiveImages(slides, key, supportsAvif, supportsWebp) {
   // Share each decrypted file between the feed and the dialog for this visit.
   const urls = new Map();
   const active = new Set();
   const requested = new WeakMap();
 
-  function urlFor(variant) {
-    if (!urls.has(variant.id)) {
-      const url = decryptFile(key, "img/work/review-images/" + variant.id + ".bin")
-        .then(data => URL.createObjectURL(new Blob([data], { type: "image/webp" })))
-        .catch(error => { urls.delete(variant.id); throw error; });
-      urls.set(variant.id, url);
+  function urlFor(id, type) {
+    if (!urls.has(id)) {
+      const url = decryptFile(key, "img/work/review-images/" + id + ".bin")
+        .then(data => URL.createObjectURL(new Blob([data], { type })))
+        .catch(error => { urls.delete(id); throw error; });
+      urls.set(id, url);
     }
-    return urls.get(variant.id);
+    return urls.get(id);
   }
 
-  async function fit(image) {
+  function fit(image) {
     const slide = slides[image.dataset.reviewImage];
     const pixels = image.clientWidth * window.devicePixelRatio;
     if (!pixels) return;
     const variant = slide.variants.find(item => item.width >= pixels) || slide.variants.at(-1);
     if (requested.get(image) === variant) return;
     requested.set(image, variant);
-    try {
-      const url = await urlFor(variant);
+    const candidates = [];
+    if (supportsAvif) candidates.push([variant.avif, "image/avif"]);
+    if (supportsWebp) candidates.push([variant.id, "image/webp"]);
+    candidates.push([slide.jpeg, "image/jpeg"]);
+
+    async function showNext() {
       if (requested.get(image) !== variant) return;
-      image.src = url;
+      const next = candidates.shift();
       const link = image.closest("a.mount");
-      if (link) link.href = url;
-    } catch {
-      if (requested.get(image) === variant) requested.delete(image);
+      if (!next) {
+        image.onerror = null;
+        image.src = slide.thumbnail;
+        if (link) link.href = slide.thumbnail;
+        requested.delete(image);
+        return;
+      }
+      try {
+        const url = await urlFor(...next);
+        if (requested.get(image) !== variant) return;
+        image.onerror = showNext;
+        image.src = url;
+        if (link) link.href = url;
+      } catch {
+        return showNext();
+      }
     }
+    showNext();
   }
 
   const size = new ResizeObserver(entries => entries.forEach(entry => fit(entry.target)));
@@ -44,6 +71,7 @@ function responsiveImages(slides, key) {
     size.unobserve(image);
     active.delete(image);
     requested.delete(image);
+    image.onerror = null;
     image.src = slides[image.dataset.reviewImage].thumbnail;
   }
   const visibility = new IntersectionObserver(entries => {
@@ -84,10 +112,14 @@ export async function unlockHops(fragment) {
     if (!/^[\w-]{43}$/.test(fragment)) throw new Error("Missing key");
     const raw = atob(fragment.replace(/-/g, "+").replace(/_/g, "/"));
     const key = await crypto.subtle.importKey("raw", Uint8Array.from(raw, c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
-    const data = await decryptFile(key, "img/work/review-images/index.bin");
+    const data = await decryptFile(key, "img/work/review-images/index-v2.bin");
     const slides = JSON.parse(new TextDecoder().decode(data));
-    const images = responsiveImages(slides, key);
-    for (const slide of slides) slide.thumbnail = "data:image/webp;base64," + slide.preview;
+    const [avif, webp] = await Promise.all([
+      canDecode("data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAABAAAAAQAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBIAAAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIOAR9pAQ0GkAyExeCYwTCSSSTIIAAkD61sYLOeKA="),
+      canDecode("data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoEAAQAAgA0JaQAA3AA/vv9UAA=")
+    ]);
+    const images = responsiveImages(slides, key, avif, webp);
+    for (const slide of slides) slide.thumbnail = "data:image/jpeg;base64," + slide.preview;
     for (const card of cards) {
       const index = Number(card.dataset.privateSlide);
       const slide = slides[index];
