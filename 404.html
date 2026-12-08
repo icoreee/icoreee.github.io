@@ -66,13 +66,28 @@
     <link rel="preload" href="/fonts/allo/AlloVariable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/home.css?v=3b4a5127fe4f" />
     <style>
-      .error-page { min-height: 100svh; display: grid; align-content: center; padding-block: 48px; }
-      .error-page header { display: flex; align-items: center; gap: 8px; color: var(--secondary); }
-      .error-page h1 { margin-block: 26px 8px; font-size: clamp(72px, 12vw, 144px); line-height: .96; letter-spacing: -.05em; }
-      .error-page p, .error-page a { font-size: 20px; line-height: 28px; }
-      .error-page a { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding-block: 6px; }
-      .error-page a:hover { text-decoration: underline; text-underline-offset: .2em; }
+      .error-page {
+        font-variation-settings: "wght" 481, "opsz" 20, "ROND" 57;
+        min-height: 100vh; min-height: 100svh;
+        display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center;
+        padding-inline: var(--gutter); text-align: center;
+      }
+      .error-page header {
+        align-self: start; justify-self: stretch; display: flex; align-items: center;
+        gap: 8px; padding-block: clamp(16px, 3vh, 32px); color: var(--white);
+      }
+      .error-page h1 { width: min(100%, 156svh, 1460px); }
+      .error-page h1 svg { display: block; width: 100%; height: auto; }
+      .error-actions { margin-top: clamp(16px, 3.5vh, 40px); padding-bottom: 20px; }
+      .error-actions p { color: var(--error-ink, #7a7a7a); font-size: 20px; line-height: 28px; }
+      .error-page header a { margin-inline-start: auto; }
+      @media (max-height: 500px) and (orientation: landscape) {
+        .error-page h1 { width: min(100%, 110svh); }
+        .error-actions { margin-top: 8px; padding-bottom: 8px; }
+      }
     </style>
+    <script type="module" src="/cursor-dots.js?v=f5e25dfc90"></script>
+    <script type="module" src="/error-dots.js?v=e5e06092f5"></script>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -86,13 +101,20 @@
     ></noscript>
     <!-- End Google Tag Manager (noscript) -->
 
-    <main class="error-page narrow">
-      <header><img src="/favicons/icon.svg" width="32" height="32" alt="" />Dmitry Frolov</header>
-      <section aria-labelledby="error-title">
-        <h1 id="error-title">404</h1>
-        <p>Page not found.</p>
-        <a href="/"><span aria-hidden="true">←</span> Back to portfolio</a>
-      </section>
+    <div class="cursor-dots" aria-hidden="true"><canvas class="dot-cloud"></canvas></div>
+    <div class="click-waves" aria-hidden="true"></div>
+    <main class="error-page">
+      <header><img src="/favicons/icon.svg" width="20" height="20" alt="" />Dmitry Frolov
+        <a class="viewer-website" href="/"><span aria-hidden="true">←</span> Back to portfolio</a>
+      </header>
+      <h1 aria-label="404"><svg viewBox="0 0 968 400" width="968" height="400" aria-hidden="true">
+        <defs><path d="M31.243 302.4739Q16.8594 302.4739 10.4325 295.9725Q4.0057 289.4711 4.0011 275.1706Q4.0011 274.5331 4.0011 273.4948Q4.0011 272.4564 4.0011 271.2986Q4.0011 270.1408 4.0011 268.9888Q4.0011 267.8368 4.0011 266.7621Q4.0011 265.6874 4.0011 265.079Q3.9699 257.3316 4.803 252.0279Q5.6362 246.7242 8.0292 241.9801Q10.4221 237.2361 15.0014 230.827L163.1688 24.9727Q170.7924 14.104 177.7332 10.68Q184.6741 7.2561 197.154 7.2561Q200.0542 7.2561 203.7587 7.2561Q207.4632 7.2561 211.2358 7.2561Q215.0085 7.2561 218.9733 7.2561Q222.9381 7.2561 226.7876 7.2561Q230.6371 7.2561 234.0304 7.2561Q243.9605 7.2203 250.3828 10.3908Q256.8052 13.5612 259.9545 20.0898Q263.1039 26.6183 263.1084 37.0991V245.7937H293.665Q304.6053 245.7937 309.7872 250.9195Q314.9691 256.0452 315.0049 266.7412Q315.0049 268.8541 315.0049 270.3221Q315.0049 271.7901 315.0049 272.938Q315.0049 274.0859 315.0049 275.3575Q315.0049 276.6292 315.0049 278.1358Q315.0049 279.6425 315.0049 281.3532Q315.0094 291.924 309.7917 297.1967Q304.574 302.4694 293.665 302.4739H263.1084V368.8676Q263.1084 381.9684 256.9369 388.0442Q250.7653 394.1201 238.2408 394.1246Q235.9472 394.1246 234.2079 394.1246Q232.4686 394.1246 230.9585 394.1246Q229.4484 394.1246 228.1013 394.1246Q226.7542 394.1246 224.905 394.1246Q223.0559 394.1246 220.6726 394.1246Q208.1771 394.1604 201.9438 388.0442Q195.7106 381.9281 195.6748 368.8676V302.4739ZM74.0718 245.7937H195.3545V78.5126L74.0718 245.7937ZM634.2481 201.1084Q634.2481 260.0118 615.4373 304.268Q596.6265 348.5243 562.8896 373.0601Q529.1526 397.596 483.9375 397.596Q438.9816 397.596 405.1047 373.0601Q371.2278 348.5243 352.5228 304.268Q333.8177 260.0118 333.8177 201.1084Q333.8177 141.9818 352.5281 97.6384Q371.2385 53.2949 405.11 28.6475Q438.9816 4 483.9434 4Q529.2743 4 562.9566 28.6475Q596.6389 53.2949 615.4435 97.6384Q634.2481 141.9818 634.2481 201.1084ZM399.8764 201.0431Q399.8764 242.5763 410.5052 273.6091Q421.1339 304.642 439.9291 321.9944Q458.7243 339.3468 483.9375 339.3468Q509.134 339.3468 528.0282 321.9999Q546.9223 304.653 557.4442 273.6302Q567.9662 242.6074 567.9662 201.133Q567.9662 159.656 557.456 128.4256Q546.9458 97.1953 528.0456 79.85Q509.1454 62.5048 483.9354 62.5048Q458.7382 62.5048 439.9181 79.8955Q421.098 97.2862 410.4872 128.4216Q399.8764 159.5571 399.8764 201.0431ZM680.2381 302.4739Q665.8545 302.4739 659.4277 295.9725Q653.0008 289.4711 652.9963 275.1706Q652.9963 274.5331 652.9963 273.4948Q652.9963 272.4564 652.9963 271.2986Q652.9963 270.1408 652.9963 268.9888Q652.9963 267.8368 652.9963 266.7621Q652.9963 265.6874 652.9963 265.079Q652.965 257.3316 653.7982 252.0279Q654.6313 246.7242 657.0243 241.9801Q659.4173 237.2361 663.9965 230.827L812.1639 24.9727Q819.7875 14.104 826.7284 10.68Q833.6692 7.2561 846.1491 7.2561Q849.0493 7.2561 852.7538 7.2561Q856.4583 7.2561 860.231 7.2561Q864.0036 7.2561 867.9684 7.2561Q871.9332 7.2561 875.7827 7.2561Q879.6322 7.2561 883.0255 7.2561Q892.9557 7.2203 899.378 10.3908Q905.8003 13.5612 908.9497 20.0898Q912.099 26.6183 912.1036 37.0991V245.7937H942.6601Q953.6004 245.7937 958.7823 250.9195Q963.9642 256.0452 964 266.7412Q964 268.8541 964 270.3221Q964 271.7901 964 272.938Q964 274.0859 964 275.3575Q964 276.6292 964 278.1358Q964 279.6425 964 281.3532Q964.0045 291.924 958.7869 297.1967Q953.5692 302.4694 942.6601 302.4739H912.1036V368.8676Q912.1036 381.9684 905.932 388.0442Q899.7604 394.1201 887.2359 394.1246Q884.9424 394.1246 883.2031 394.1246Q881.4638 394.1246 879.9536 394.1246Q878.4435 394.1246 877.0964 394.1246Q875.7493 394.1246 873.9002 394.1246Q872.051 394.1246 869.6677 394.1246Q857.1722 394.1604 850.939 388.0442Q844.7057 381.9281 844.6699 368.8676V302.4739ZM723.0669 245.7937H844.3497V78.5126L723.0669 245.7937Z"/></defs>
+        <image class="digit-fallback" width="968" height="400" href="/img/404-dots.svg?v=56f2f31238"/>
+        <path class="digit-points" vector-effect="non-scaling-stroke" fill="none" stroke-linecap="round"/>
+      </svg></h1>
+      <div class="error-actions">
+        <p>Page not found</p>
+      </div>
     </main>
   </body>
 </html>
