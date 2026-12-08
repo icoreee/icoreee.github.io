@@ -58,33 +58,21 @@
     ></noscript>
     <!-- /Yandex.Metrika counter -->
 
-    <!-- FAVICONS -->
-    <link rel="icon" href="./favicon.ico" sizes="any" />
-    <link rel="icon" href="./favicons/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./favicons/apple-touch-icon.png" />
-    <link rel="manifest" href="./favicons/manifest.webmanifest" />
-
-    <!-- OPEN GRAPH -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Dmitry Frolov — Product Designer" />
-    <meta
-      property="og:description"
-      content="Dmitry is a product designer with over 5 years of experience."
-    />
-    <meta property="og:site_name" content="frolov.work" />
-    <meta property="og:url" content="http://frolov.work" />
-    <meta property="og:image" content="/img/og.jpg" />
-
-    <!-- TITLE -->
-    <title>Dmitry Frolov — Product Designer</title>
-    <meta
-      content="Dmitry is a product designer with over 5 years of experience."
-      name="description"
-    />
-
-    <!-- SYLES -->
-    <link rel="stylesheet" href="https://use.typekit.net/lkr0fai.css" />
-    <link rel="stylesheet" href="style.css?v=c4ce98c90a0f" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#000000" />
+    <title>404 — Page not found · Dmitry Frolov</title>
+    <link rel="icon" href="/favicons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/allo/AlloVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/home.css?v=3b4a5127fe4f" />
+    <style>
+      .error-page { min-height: 100svh; display: grid; align-content: center; padding-block: 48px; }
+      .error-page header { display: flex; align-items: center; gap: 8px; color: var(--secondary); }
+      .error-page h1 { margin-block: 26px 8px; font-size: clamp(72px, 12vw, 144px); line-height: .96; letter-spacing: -.05em; }
+      .error-page p, .error-page a { font-size: 20px; line-height: 28px; }
+      .error-page a { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding-block: 6px; }
+      .error-page a:hover { text-decoration: underline; text-underline-offset: .2em; }
+    </style>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -98,57 +86,13 @@
     ></noscript>
     <!-- End Google Tag Manager (noscript) -->
 
-    <a href="../../" class="l-logo c-link t-text-m">Dmitry Frolov</a>
-
-    <nav class="l-nav c-nav">
-      <a href="../../#about" class="c-link t-text-m">About</a>
-      <a href="../../#works" class="c-link t-text-m">Works</a>
-      <a href="../../#contacts" class="c-link t-text-m">Contacts</a>
-    </nav>
-
-    <a
-      href="../../cv.pdf?v=20261020"
-      class="l-cv c-link t-color-accent t-margin-bottom-xl"
-    >
-      <span class="t-text-m">CV</span>
-      <svg
-        width="24"
-        height="34"
-        viewBox="0 0 24 34"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          fill-rule="evenodd"
-          clip-rule="evenodd"
-          d="M19.4141 16L12.707 22.7071C12.5194 22.8946 12.2651 23 11.9998 23C11.7346 23 11.4803 22.8946 11.2927 22.7071L4.58564 16L5.99985 14.5858L10.9998 19.5858L10.9998 9L12.9998 9L12.9998 19.5858L17.9998 14.5858L19.4141 16ZM18.9998 27L4.99985 27L4.99985 25L18.9998 25L18.9998 27Z"
-        />
-      </svg>
-    </a>
-
-    <h1 class="l-title t-text-xl">
-      404<span class="t-color-accent">&nbsp;/</span>
-    </h1>
-
-    <span class="l-meta-info t-text-xl">There's nothing here</span>
-
-    <a href="../../" class="l-copyright c-link t-text-m">frolov.work</a>
-
-    <span class="l-year t-text-m">2024</span>
-
-    <a href="../../" class="l-favicon c-link t-color-accent">
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 32 32"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="currentColor"
-      >
-        <title>Go to Top</title>
-        <path d="M6 32H12V20L6 26V32Z" />
-        <path d="M6 20H12V8L6 14V20Z" />
-        <path d="M24 14V20H12L18 14H24Z" />
-        <path d="M24 2V8H12L18 2L24 2Z" />
-      </svg>
-    </a>
+    <main class="error-page narrow">
+      <header><img src="/favicons/icon.svg" width="32" height="32" alt="" />Dmitry Frolov</header>
+      <section aria-labelledby="error-title">
+        <h1 id="error-title">404</h1>
+        <p>Page not found.</p>
+        <a href="/"><span aria-hidden="true">←</span> Back to portfolio</a>
+      </section>
+    </main>
   </body>
 </html>
