@@ -76,9 +76,10 @@
 
     <!-- STYLES -->
     <link rel="preload" href="fonts/allo/AlloVariable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="home.css?v=6d9f211e6005" />
-    <script src="home.js?v=0318caf01790" defer></script>
+    <link rel="stylesheet" href="home.css?v=3b4a5127fe4f" />
+    <script src="home.js?v=d5e40d49f074" defer></script>
     <script src="zencoder-wash.js?v=203db8ef76ea" defer></script>
+    <script defer src="case-media.js?v=b9815d0f74df"></script>
   </head>
 
   <body id="top" tabindex="-1">
@@ -151,7 +152,7 @@
             </a>
           </li>
           <li>
-            <a class="company" data-project="Zencoder" href="#zencoder-work" aria-labelledby="company-zencoder">
+            <a class="company" data-project="Zencoder" href="#zencoder" aria-labelledby="company-zencoder">
               <img src="img/companies/zencoder.png" alt="" width="28" height="28" />
               <div class="company-heading">
                 <h3 id="company-zencoder">Zencoder</h3>
@@ -161,7 +162,7 @@
             </a>
           </li>
           <li>
-            <a class="company" href="https://appulate.com/" target="_blank" rel="noopener" aria-labelledby="company-appulate">
+            <a class="company" data-project="Appulate" data-case-study data-website="https://appulate.com/" href="#appulate" aria-labelledby="company-appulate">
               <img src="img/companies/appulate.png" alt="" width="36" height="36" />
               <div class="company-heading">
                 <h3 id="company-appulate">Appulate</h3>
@@ -187,7 +188,7 @@
         <div class="work-heading"><h2 id="work-title">Selected Works</h2></div>
         <div class="gallery">
           <figure class="sample sample-full" id="zencoder-work" data-website="https://zencoder.ai/" data-review-order="4">
-            <a class="mount" href="img/work/zencoder/new-chat.webp?v=ed411b51e5fd" data-full-width="3240" data-full-height="2040" aria-label="Enlarge Zencoder — New chat in VS Code">
+            <a class="mount" href="#zencoder" data-full-width="3240" data-full-height="2040" aria-label="Enlarge Zencoder — New chat in VS Code">
               <picture>
                 <source type="image/avif" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/new-chat-640.avif?v=4cba6b8ffa25 640w, img/work/zencoder/new-chat-1280.avif?v=a1cd657e2db7 1280w, img/work/zencoder/new-chat-1920.avif?v=425cfe69788e 1920w, img/work/zencoder/new-chat-2560.avif?v=39f2ccdf82db 2560w, img/work/zencoder/new-chat-3240.avif?v=bafb474d649d 3240w" />
                 <source type="image/webp" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/new-chat-640.webp?v=52ad972e5e07 640w, img/work/zencoder/new-chat-1280.webp?v=e3d9867c886b 1280w, img/work/zencoder/new-chat-1920.webp?v=9c89fc1cc114 1920w, img/work/zencoder/new-chat-2560.webp?v=5a32ed872c96 2560w, img/work/zencoder/new-chat.webp?v=ed411b51e5fd 3240w" />
@@ -197,7 +198,7 @@
             <figcaption><strong>Zencoder</strong><span>New chat in VS Code</span></figcaption>
           </figure>
           <figure class="sample" id="to-do" data-website="https://www.figma.com/community/widget/1229395149230714315" data-description="Create and check off tasks directly on a FigJam board." data-link-label="Figma Community" data-review-order="5">
-            <a class="mount" href="img/work/to-do/canvas.webp?v=66dafe2052" data-full-width="4320" data-full-height="2592" aria-label="Enlarge To Do — Task widget for FigJam">
+            <a class="mount" href="#to-do" data-full-width="4320" data-full-height="2592" aria-label="Enlarge To Do — Task widget for FigJam">
               <picture>
                 <source type="image/avif" sizes="(min-width: 1289px) 569px, (min-width: 651px) calc(45vw - 8px), (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/to-do/canvas-640.avif 640w, img/work/to-do/canvas-1280.avif 1280w, img/work/to-do/canvas-1920.avif 1920w, img/work/to-do/canvas-2560.avif 2560w, img/work/to-do/canvas-3520.avif 3520w" />
                 <source type="image/webp" sizes="(min-width: 1289px) 569px, (min-width: 651px) calc(45vw - 8px), (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/to-do/canvas-640.webp 640w, img/work/to-do/canvas-1280.webp 1280w, img/work/to-do/canvas-1920.webp 1920w, img/work/to-do/canvas-2560.webp 2560w, img/work/to-do/canvas-3520.webp 3520w" />
@@ -207,7 +208,7 @@
             <figcaption><strong>To Do</strong><span>Task widget for FigJam</span></figcaption>
           </figure>
           <figure class="sample" id="recognize" data-website="https://www.figma.com/community/plugin/851113644019611421" data-description="Turn text in images into editable text layers in Figma." data-link-label="Figma Community" data-review-order="6">
-            <a class="mount" href="img/work/recognize/language-picker.webp?v=1acdf524d0" data-full-width="3360" data-full-height="2016" aria-label="Enlarge Recognize — Text recognition for Figma">
+            <a class="mount" href="#recognize" data-full-width="3360" data-full-height="2016" aria-label="Enlarge Recognize — Text recognition for Figma">
               <picture>
                 <source type="image/avif" sizes="(min-width: 1289px) 569px, (min-width: 651px) calc(45vw - 8px), (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/recognize/language-picker-640.avif 640w, img/work/recognize/language-picker-1280.avif 1280w, img/work/recognize/language-picker-1920.avif 1920w, img/work/recognize/language-picker-2560.avif 2560w, img/work/recognize/language-picker-3360.avif 3360w" />
                 <source type="image/webp" sizes="(min-width: 1289px) 569px, (min-width: 651px) calc(45vw - 8px), (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/recognize/language-picker-640.webp 640w, img/work/recognize/language-picker-1280.webp 1280w, img/work/recognize/language-picker-1920.webp 1920w, img/work/recognize/language-picker-2560.webp 2560w, img/work/recognize/language-picker.webp?v=1acdf524d0 3360w" />
@@ -223,7 +224,7 @@
             <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
           </figure>
           <figure id="chat-views" class="sample sample-full" data-review-order="8">
-            <a class="mount" href="img/work/zencoder/chat-views.webp?v=2ea6737b0d3f" data-full-width="3200" data-full-height="1920" aria-label="Enlarge Zencoder — Chat views">
+            <a class="mount" href="#zencoder" data-full-width="3200" data-full-height="1920" aria-label="Enlarge Zencoder — Chat views">
               <picture>
                 <source type="image/avif" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/chat-views-640.avif?v=a69cfe716896 640w, img/work/zencoder/chat-views-1280.avif?v=ecc054828fcb 1280w, img/work/zencoder/chat-views-1920.avif?v=82a96df5fecb 1920w, img/work/zencoder/chat-views-2560.avif?v=5004976f57d7 2560w, img/work/zencoder/chat-views-3200.avif?v=564c7ac2b668 3200w" />
                 <source type="image/webp" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/chat-views-640.webp?v=91a5657c5ef7 640w, img/work/zencoder/chat-views-1280.webp?v=1662864645cb 1280w, img/work/zencoder/chat-views-1920.webp?v=9b1e25cdf2c9 1920w, img/work/zencoder/chat-views-2560.webp?v=5c2995e8fbdc 2560w, img/work/zencoder/chat-views.webp?v=2ea6737b0d3f 3200w" />
@@ -239,7 +240,7 @@
             <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
           </figure>
           <figure id="agent-settings" class="sample sample-full" data-review-order="11">
-            <a class="mount" href="img/work/zencoder/agent-settings.webp?v=55d75f6e36f0" data-full-width="3200" data-full-height="1920" aria-label="Enlarge Zencoder — Agent settings">
+            <a class="mount" href="#zencoder" data-full-width="3200" data-full-height="1920" aria-label="Enlarge Zencoder — Agent settings">
               <picture>
                 <source type="image/avif" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/agent-settings-640.avif?v=0f1a39d4159f 640w, img/work/zencoder/agent-settings-1280.avif?v=9ee44d981e1f 1280w, img/work/zencoder/agent-settings-1920.avif?v=0fb9e1feaf43 1920w, img/work/zencoder/agent-settings-2560.avif?v=b72a18b35910 2560w, img/work/zencoder/agent-settings-3200.avif?v=72f5274c4c29 3200w" />
                 <source type="image/webp" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/agent-settings-640.webp?v=9ac7ee4a351b 640w, img/work/zencoder/agent-settings-1280.webp?v=dad0bb8ee639 1280w, img/work/zencoder/agent-settings-1920.webp?v=c157da32b87c 1920w, img/work/zencoder/agent-settings-2560.webp?v=624fcb3bc109 2560w, img/work/zencoder/agent-settings.webp?v=55d75f6e36f0 3200w" />
@@ -279,7 +280,7 @@
             <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
           </figure>
           <figure class="sample sample-full" id="zenflow" data-review-order="13">
-            <a class="mount" href="img/work/zencoder/zenflow-preview.webp?v=8872cef869c4" data-full-width="3240" data-full-height="2156" aria-label="Enlarge Zencoder — Zenflow — Live preview">
+            <a class="mount" href="#zencoder" data-full-width="3240" data-full-height="2156" aria-label="Enlarge Zencoder — Zenflow — Live preview">
               <picture>
                 <source type="image/avif" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/zenflow-preview-640.avif?v=b74aa0bace56 640w, img/work/zencoder/zenflow-preview-1280.avif?v=7c7066d23500 1280w, img/work/zencoder/zenflow-preview-1920.avif?v=904349d64b3a 1920w, img/work/zencoder/zenflow-preview-2560.avif?v=9aa6a9a43f78 2560w, img/work/zencoder/zenflow-preview-3240.avif?v=002a7858f5ad 3240w" />
                 <source type="image/webp" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/zenflow-preview-640.webp?v=5345c26f2d2b 640w, img/work/zencoder/zenflow-preview-1280.webp?v=8b5b8441ae05 1280w, img/work/zencoder/zenflow-preview-1920.webp?v=1e10e490a7b6 1920w, img/work/zencoder/zenflow-preview-2560.webp?v=529a88c72732 2560w, img/work/zencoder/zenflow-preview.webp?v=8872cef869c4 3240w" />
@@ -295,7 +296,7 @@
             <figcaption><strong>Hops</strong><span>Under NDA</span></figcaption>
           </figure>
           <figure class="sample sample-full" id="zenflow-chat" data-review-order="15">
-            <a class="mount" href="img/work/zencoder/zenflow-chat.webp?v=1c47bf60cd3d" data-full-width="3240" data-full-height="2156" aria-label="Enlarge Zencoder — Zenflow — Task chat">
+            <a class="mount" href="#zencoder" data-full-width="3240" data-full-height="2156" aria-label="Enlarge Zencoder — Zenflow — Task chat">
               <picture>
                 <source type="image/avif" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/zenflow-chat-640.avif?v=fcfe098e2c60 640w, img/work/zencoder/zenflow-chat-1280.avif?v=f310ef57c288 1280w, img/work/zencoder/zenflow-chat-1920.avif?v=83e07bc684a9 1920w, img/work/zencoder/zenflow-chat-2560.avif?v=553f1ece8b0c 2560w, img/work/zencoder/zenflow-chat-3240.avif?v=2bb6c9f3bb94 3240w" />
                 <source type="image/webp" sizes="(min-width: 1289px) 1160px, (min-width: 400px) 90vw, calc(100vw - 40px)" srcset="img/work/zencoder/zenflow-chat-640.webp?v=583a6d16a9da 640w, img/work/zencoder/zenflow-chat-1280.webp?v=075005c63b9d 1280w, img/work/zencoder/zenflow-chat-1920.webp?v=59abe433a159 1920w, img/work/zencoder/zenflow-chat-2560.webp?v=c29bbb2c5bca 2560w, img/work/zencoder/zenflow-chat.webp?v=1c47bf60cd3d 3240w" />
@@ -330,6 +331,168 @@
       </svg>
       <canvas hidden></canvas>
     </div>
+    <template id="appulate-case">
+      <article class="case-story" aria-label="Appulate case study">
+
+    <div>
+      <img
+        src="/img/work/appulate/main_new.webp"
+        width="1244" height="720" loading="lazy" decoding="async"
+        alt="New version of the main page"
+      />
+    </div>
+
+    <p>
+      I have redesigned the agent's workflow, now it consists of two steps:
+    </p>
+
+    <ol>
+      <li>
+        <a href="#create-submission"
+          >Create submission</a
+        >
+      </li>
+      <li>
+        <a href="#request-quote">Request quote</a>
+      </li>
+    </ol>
+
+    <p>
+      The former workflow was complicated, agents often got lost, and couldn't
+      find information and figure out what to do next. The new one has become
+      more linear and step-by-step.
+    </p>
+
+    <h2>Main Page</h2>
+
+    <p>
+      Previously, the agent's main page had a list of insured with submissions
+      nested in them. Because of this hierarchy, it was difficult to quickly
+      find the right submission.
+    </p>
+
+    <div>
+      <img
+        src="/img/work/appulate/main_old.webp"
+        width="1244" height="720" loading="lazy" decoding="async"
+        alt="Previous version of the main page"
+      />
+    </div>
+
+    <p>
+      After conducting research with analysts, we found out that usually the
+      insured have one submission. Therefore, I took out a submission on the
+      main page and made the insured name their parameter.
+    </p>
+
+    <div>
+      <img
+        src="/img/work/appulate/main_new.webp"
+        width="1244" height="720" loading="lazy" decoding="async"
+        alt="New version of the main page"
+      />
+    </div>
+
+    <h2 id="create-submission">
+      Creating a New Submission
+    </h2>
+
+    <p>
+      Due to the changes on the main page, the process of creating a submission
+      has been simplified.
+    </p>
+
+    <p>
+      Previously, the creation of insurance started automatically after adding a
+      client. The agents did not understand how to create another submission
+      from the same insured and where to look for it after creation.
+    </p>
+
+    <div>
+      <video poster="/img/work/appulate/main_old.webp" controls playsinline loop muted preload="none" width="1244" height="720">
+        <source src="/img/work/appulate/insured-and-submission_old.webm" type="video/webm" />
+        <source src="/img/work/appulate/insured-and-submission_old.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <p>
+      Now the insurance is created in one step. The client's page is no longer
+      there, and the data from it is displayed on the submission page.
+    </p>
+
+    <div>
+      <video poster="/img/work/appulate/main_new.webp" controls playsinline loop muted preload="none" width="1244" height="720">
+        <source src="/img/work/appulate/insured-and-submission_new.webm" type="video/webm" />
+        <source src="/img/work/appulate/insured-and-submission_new.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <p>
+      My team and I hope that now agents will find insurance faster and the
+      failure rate will decrease.
+    </p>
+
+    <h2 id="request-quote">Request Quote</h2>
+
+    <p>
+      After the insurance is created, the agent requests a quote from insurance
+      companies. A quote is a document with the terms and premium of insurance,
+      if they are suitable for the agent's client, the binding procedure will
+      start.
+    </p>
+
+    <p>
+      Previously, the agent first chose the markets. Their questions were
+      automatically merged into a single form. After filling it out, the agent
+      requested quotes from several markets at once.
+    </p>
+
+    <p>This approach had problems:</p>
+
+    <ul>
+      <li>
+        The forms got gigantic, with an inverse dependence of questions, a
+        complex structure and nesting.
+      </li>
+      <li>
+        It took a lot of time to develop the algorithm for merging forms of
+        several markets.
+      </li>
+    </ul>
+
+    <div>
+      <video poster="/img/work/appulate/request-quote_old_poster.webp" controls playsinline loop muted preload="none" width="1244" height="720">
+        <source src="/img/work/appulate/request-quote_old.webm" type="video/webm" />
+        <source src="/img/work/appulate/request-quote_old.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <p>
+      After observing the work of the agents, we concluded that it was better to
+      make the agent request quotes from the markets one at a time.
+    </p>
+
+    <p>Advantages of the new approach:</p>
+
+    <ul>
+      <li>Agents get quotes faster as the forms have become shorter.</li>
+      <li>
+        The design of the forms has become simpler, and the structure is
+        controlled manually. This allows us to properly organize the sequence of
+        questions, make a convenient structure and get rid of nesting.
+      </li>
+      <li>Developers have started to add new forms of markets faster.</li>
+    </ul>
+
+    <div>
+      <video poster="/img/work/appulate/request-quote_new_poster.webp" controls playsinline loop muted preload="none" width="1244" height="720">
+        <source src="/img/work/appulate/request-quote_new.webm" type="video/webm" />
+        <source src="/img/work/appulate/request-quote_new.mp4" type="video/mp4" />
+      </video>
+    </div>
+      </article>
+    </template>
+
     <dialog class="viewer" closedby="none" aria-labelledby="viewer-title" aria-describedby="viewer-description">
       <div class="viewer-scroll" tabindex="0" role="region" aria-label="Project gallery">
         <header class="viewer-header">

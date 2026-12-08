@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Dmitry Frolov — Selected Works</title>
+    <meta property="og:title" content="Dmitry Frolov — Selected Works">
+    <meta property="og:description" content="Product design and design engineering portfolio">
+    <meta property="og:image" content="https://frolov.work/img/og.jpg">
+    <link rel="icon" href="/favicons/icon.svg" type="image/svg+xml">
+    <style>
+      html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; }
+      body { background: #000; color-scheme: dark; }
+      iframe { display: block; }
+    </style>
+  </head>
+  <body>
+    <noscript><a href="/#works">View selected works</a></noscript>
+    <script>
+      // Static hosts may append a slash. Preserve the requested project fragment.
+      history.replaceState(history.state, "", "/full" + location.search + location.hash);
+      const frame = document.createElement("iframe");
+      frame.title = "Dmitry Frolov’s portfolio";
+      frame.referrerPolicy = "no-referrer";
+      // The private redirect at the edge maps /full/access to the invitation.
+      // Keep /full itself on the static origin so the browser retains #project.
+      frame.name = "portfolio-full-access";
+      frame.src = "/full/access";
+      document.body.append(frame);
+    </script>
+  </body>
+</html>

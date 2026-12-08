@@ -18,6 +18,7 @@ document.addEventListener("error", event => {
 const dots = document.querySelector(".cursor-dots");
 const mobileView = matchMedia("(max-width: 650px), (hover: none), (pointer: coarse)");
 let reviewImages;
+let reviewReady = Promise.resolve();
 if (new URLSearchParams(location.search).has("review")) {
   const fragment = location.hash.slice(1);
   // The private review URL keeps its access key in the fragment.
@@ -26,9 +27,9 @@ if (new URLSearchParams(location.search).has("review")) {
     document.body.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   });
-  import("./hops-review.js?v=83d674583a5d").then(async module => {
+  reviewReady = import("./hops-review.js?v=825807a0de18").then(async module => {
     reviewImages = await module.unlockHops(fragment);
-  });
+  }).catch(() => {});
 }
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let pointerX = 0;
@@ -470,8 +471,19 @@ if (typeof viewer.showModal === "function") {
   viewer.addEventListener("close", clearWebsiteHover);
   window.addEventListener("blur", clearWebsiteHover);
 
+  stream.addEventListener("click", event => {
+    const link = event.target.closest('.case-story a[href^="#"]');
+    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const target = stream.querySelector(link.hash);
+    if (!target) return;
+    event.preventDefault();
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+  });
+
   function openProject(project, cards, selectedCard) {
-    const first = cards[0];
+    const first = cards?.[0];
     const company = companyLinks.get(project);
     projectInfo.querySelector("img")?.remove();
     if (company) {
@@ -483,12 +495,19 @@ if (typeof viewer.showModal === "function") {
     }
     title.textContent = project;
     description.textContent = company ? company.querySelector("p").textContent : first.dataset.description;
-    const orderedCards = selectedCard ? [selectedCard, ...cards.filter(card => card !== selectedCard)] : cards;
-    stream.replaceChildren(...orderedCards.map(projectFigure));
-    website.href = first.dataset.website;
-    websiteLabel.textContent = first.dataset.linkLabel || website.hostname.replace(/^www\./, "");
+    const isCase = company?.hasAttribute("data-case-study") ?? false;
+    viewer.toggleAttribute("data-case", isCase);
+    const details = isCase ? company.dataset : first.dataset;
+    website.href = details.website;
+    websiteLabel.textContent = details.linkLabel || website.hostname.replace(/^www\./, "");
     website.setAttribute("aria-label", project + " — " + websiteLabel.textContent);
-    syncProjectSize();
+    if (isCase) {
+      stream.replaceChildren(document.getElementById("appulate-case").content.cloneNode(true));
+    } else {
+      const orderedCards = selectedCard ? [selectedCard, ...cards.filter(card => card !== selectedCard)] : cards;
+      stream.replaceChildren(...orderedCards.map(projectFigure));
+      syncProjectSize();
+    }
     setPixelRatio();
     scroller.autofocus = mobileView.matches;
     closeButton.autofocus = !mobileView.matches;
@@ -539,39 +558,123 @@ if (typeof viewer.showModal === "function") {
     });
   }
 
+  // The full portfolio uses a same-origin shell. Keep navigation in the
+  // address bar while leaving the encrypted gallery's iframe URL intact.
+  let routeWindow = window;
+  if (window.parent !== window) {
+    try {
+      if (/^\/full\/?$/.test(parent.location.pathname)) routeWindow = parent;
+    } catch { /* An unrelated embed owns its own history. */ }
+  }
+  const inLegacyReview = routeWindow === window && new URLSearchParams(location.search).has("review");
+  const session = crypto.randomUUID();
+  const projectNames = new Map([...projects.keys(), ...companyLinks.keys()].map(name =>
+    [name.toLowerCase().replaceAll(" ", "-"), name]));
+  const slugOf = project => project.toLowerCase().replaceAll(" ", "-");
+  function routeURL(project) {
+    const url = new URL(routeWindow.location.href);
+    const slug = project ? slugOf(project) : "";
+    if (inLegacyReview) {
+      if (slug) url.searchParams.set("project", slug);
+      else url.searchParams.delete("project");
+    } else {
+      url.hash = slug;
+    }
+    return url;
+  }
+  function currentProject() {
+    const url = new URL(routeWindow.location.href);
+    return projectNames.get(inLegacyReview ? url.searchParams.get("project") : url.hash.slice(1));
+  }
+  function cardsFor(project) {
+    return Array.from(gallery.querySelectorAll("figure")).filter(card =>
+      card.querySelector("figcaption strong").textContent.trim() === project);
+  }
+  function isAvailable(project) {
+    return companyLinks.get(project)?.hasAttribute("data-case-study") ||
+      !!cardsFor(project)[0]?.querySelector("a.mount");
+  }
+  function wireProjectLinks() {
+    for (const project of projectNames.values()) {
+      if (!isAvailable(project)) continue;
+      const links = cardsFor(project).map(card => card.querySelector("a.mount"));
+      if (companyLinks.has(project)) links.push(companyLinks.get(project));
+      for (const link of links) {
+        link.href = routeURL(project).href;
+        link.setAttribute("aria-haspopup", "dialog");
+      }
+    }
+  }
+  let activeProject;
+  let routeChange = 0;
+  let closing;
+  let returning = false;
+  async function syncRoute(selectedCard = null, pointer = false) {
+    const change = ++routeChange;
+    if (frameTransition) await frameTransition.finished.catch(() => {});
+    if (closing) await closing;
+    if (change !== routeChange) return;
+    const project = currentProject();
+    if (viewer.open && activeProject === project) return;
+    if (viewer.open) {
+      closing = closeProject();
+      await closing;
+      closing = null;
+      if (change !== routeChange) return;
+    }
+    activeProject = project;
+    if (!project) {
+      const y = routeWindow.history.state?.portfolioScroll;
+      if (Number.isFinite(y)) window.scrollTo(0, y);
+      return;
+    }
+    const cards = cardsFor(project);
+    if (!isAvailable(project)) {
+      cards[0]?.scrollIntoView({ block: "start" });
+      return;
+    }
+    scroller.toggleAttribute("data-pointer-open", mobileView.matches && pointer);
+    openingCard = selectedCard?.querySelector("a.mount") || null;
+    const open = () => openProject(project, cards, selectedCard);
+    if (canMoveFrame(openingCard)) {
+      moveFrame(openingCard, () => {
+        open();
+        return stream.querySelector(".viewer-picture");
+      });
+    } else open();
+  }
   function handleProjectClick(event) {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest("a.mount, a.company[data-project]");
-    if (!link) return;
+    if (!link || viewer.open) return;
     const card = link.closest("figure");
     const project = card ? card.querySelector("figcaption strong").textContent.trim() : link.dataset.project;
-    const cards = projects.get(project);
-    if (!cards?.length || !cards[0].querySelector("a.mount")) return;
+    if (!isAvailable(project)) return;
     event.preventDefault();
-    if (frameTransition || viewer.open) return;
-    scroller.toggleAttribute("data-pointer-open", mobileView.matches && event.detail > 0);
-    openingCard = card ? link : null;
-    if (canMoveFrame(openingCard)) {
-      moveFrame(openingCard, () => {
-        openProject(project, cards, card);
-        return stream.querySelector(".viewer-picture");
-      });
-    } else {
-      openProject(project, cards, card);
-    }
+    const history = routeWindow.history;
+    history.replaceState({ ...history.state, portfolioScroll: window.scrollY }, "");
+    history.pushState({ portfolioSession: session }, "", routeURL(project));
+    syncRoute(card, event.detail > 0);
   }
-  for (const [project, link] of companyLinks) {
-    if (projects.get(project)?.[0].querySelector("a.mount")) link.setAttribute("aria-haspopup", "dialog");
+  // popstate and hashchange can both fire for a single traversal.
+  let scheduled = false;
+  function scheduleRoute() {
+    returning = false;
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => { scheduled = false; syncRoute(); });
   }
+  routeWindow.addEventListener("popstate", scheduleRoute);
+  routeWindow.addEventListener("hashchange", scheduleRoute);
   gallery.addEventListener("click", handleProjectClick);
   experience.addEventListener("click", handleProjectClick);
+  reviewReady.then(() => { wireProjectLinks(); syncRoute(); });
   function finishClose() {
     viewer.close();
     for (const image of stream.querySelectorAll("[data-review-image]")) reviewImages.unobserve(image);
     stream.replaceChildren();
   }
-  async function closeProject(event) {
-    event.preventDefault();
+  async function closeProject() {
     if (frameTransition) await frameTransition.finished;
     if (!viewer.classList.contains("is-visible")) return;
     const first = stream.querySelector(".viewer-picture");
@@ -588,6 +691,20 @@ if (typeof viewer.showModal === "function") {
       finishClose();
     }
   }
-  viewer.querySelector("form").addEventListener("submit", closeProject);
+  viewer.querySelector("form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (closing || returning) return;
+    const history = routeWindow.history;
+    if (history.state?.portfolioSession === session) {
+      returning = true;
+      history.back();
+    } else {
+      const target = companyLinks.get(activeProject) || cardsFor(activeProject)[0]?.querySelector("a.mount");
+      history.replaceState(null, "", routeURL(null));
+      await syncRoute();
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
+    }
+  });
   viewer.addEventListener("cancel", event => event.preventDefault());
 }

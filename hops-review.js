@@ -45,10 +45,8 @@ function responsiveImages(slides, key, supportsAvif, supportsWebp) {
     async function showNext() {
       if (requested.get(image) !== variant) return;
       const next = candidates.shift();
-      const link = image.closest("a.mount");
       if (!next) {
         image.onerror = null;
-        if (link) link.href = "#hops-work";
         requested.delete(image);
         return;
       }
@@ -57,7 +55,6 @@ function responsiveImages(slides, key, supportsAvif, supportsWebp) {
         if (requested.get(image) !== variant) return;
         image.onerror = showNext;
         image.src = url;
-        if (link) link.href = url;
       } catch {
         return showNext();
       }
@@ -123,7 +120,7 @@ export async function unlockHops(fragment) {
       const slide = slides[index];
       const link = document.createElement("a");
       const image = new Image(slide.width, slide.height);
-      link.href = "#hops-work";
+      link.href = "#hops";
       link.className = "mount";
       link.setAttribute("aria-label", "Enlarge Hops — " + slide.caption);
       image.dataset.reviewImage = index;
@@ -140,7 +137,7 @@ export async function unlockHops(fragment) {
       Number(a.dataset.reviewOrder ?? Infinity) - Number(b.dataset.reviewOrder ?? Infinity));
     gallery.append(...reviewOrder);
     const company = document.querySelector('.company[data-project="Hops"]');
-    company.href = "#hops-work";
+    company.href = "#hops";
     company.removeAttribute("target");
     company.setAttribute("aria-haspopup", "dialog");
     return images;

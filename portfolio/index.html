@@ -36,17 +36,23 @@
           { name: "AES-GCM", iv: envelope.slice(16, 28) }, wrappingKey, envelope.slice(28)
         );
         const { key, sharePath } = JSON.parse(new TextDecoder().decode(raw));
-        if (location.hostname === "frolov.work") {
+        if (window === window.parent && location.hostname === "frolov.work") {
           history.replaceState(null, "", sharePath);
         }
         return "/?review#" + key;
       }
 
-      const frame = document.createElement("iframe");
-      frame.title = "Dmitry Frolov’s portfolio";
-      frame.referrerPolicy = "no-referrer";
-      frame.src = await reviewUrl().catch(() => "/?review");
-      document.body.append(frame);
+      const url = await reviewUrl().catch(() => "/?review");
+      if (window.parent !== window && window.name === "portfolio-full-access") {
+        // The private shell owns the public-facing URL and history.
+        location.replace(url);
+      } else {
+        const frame = document.createElement("iframe");
+        frame.title = "Dmitry Frolov’s portfolio";
+        frame.referrerPolicy = "no-referrer";
+        frame.src = url;
+        document.body.append(frame);
+      }
     </script>
   </body>
 </html>

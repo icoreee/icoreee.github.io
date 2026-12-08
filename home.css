@@ -461,3 +461,22 @@ body:has(.viewer[open]) { overflow: hidden; }
   background-size: 100% 100%, 64px 64px, 100% 100%;
   background-repeat:no-repeat, repeat, no-repeat;
 }
+
+.viewer[data-case] {
+  --project-column: min(calc(100% - 2 * var(--viewer-gutter, var(--gutter))), 1160px);
+}
+.viewer-website[hidden] { display: none; }
+.case-story {
+  width: var(--project-column); margin-inline: auto; padding-block: 16px 64px;
+  font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5;
+}
+.case-story > :is(p, ol, ul) { margin-block: 0 1em; }
+.case-story :is(ul, ol) { padding-inline-start: 1.4em; }
+.case-story li + li { margin-top: .3em; }
+.case-story h2 { font-size: 1.45em; margin: 2em 0 .6em; scroll-margin-top: calc(var(--header-height, 76px) + 20px); }
+.case-story > div { margin-block: clamp(20px, 3vw, 40px); }
+.case-story :is(img, video) { display: block; width: 100%; height: auto; border-radius: var(--card-corner); corner-shape: squircle; }
+.case-story a:hover { text-decoration: underline; }
+@media (max-width: 650px) {
+  .case-story { padding-top: 8px; }
+}
