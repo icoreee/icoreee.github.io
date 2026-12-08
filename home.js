@@ -26,7 +26,7 @@ if (new URLSearchParams(location.search).has("review")) {
     document.body.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   });
-  reviewReady = import("./hops-review.js?v=825807a0de18").then(async module => {
+  reviewReady = import("./hops-review.js?v=88cdf4200be2").then(async module => {
     reviewImages = await module.unlockHops(fragment);
   }).catch(() => {});
 }
@@ -99,7 +99,7 @@ if (typeof viewer.showModal === "function") {
   function projectFigure(card) {
     const figure = document.createElement("figure");
     const link = card.querySelector(".mount");
-    const picture = document.createElement("picture");
+    const picture = document.createElement(card.hasAttribute("data-private-slide") ? "div" : "picture");
     picture.className = "viewer-picture";
     for (const source of link.querySelectorAll("source")) picture.append(source.cloneNode(false));
     const image = link.querySelector("img").cloneNode(false);
@@ -108,11 +108,11 @@ if (typeof viewer.showModal === "function") {
     const height = Number(image.getAttribute("height"));
     figure.style.setProperty("--source-width", width + "px");
     figure.style.setProperty("--image-ratio", width / height);
-    if (image.hasAttribute("data-review-image")) reviewImages.observe(image, true);
 
     const caption = document.createElement("figcaption");
     caption.textContent = card.querySelector("figcaption span").textContent;
     figure.append(picture, caption);
+    if (image.hasAttribute("data-review-image")) reviewImages.observe(image, true);
     return figure;
   }
 

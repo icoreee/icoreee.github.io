@@ -480,3 +480,20 @@ body:has(.viewer[open]) { overflow: hidden; }
 @media (max-width: 650px) {
   .case-story { padding-top: 8px; }
 }
+
+/* The existing 1600 × 960 voice-mode composition contains three 393 × 852
+   screens. Only the centre screen needs moving pixels. */
+.review-phone-frame .review-phone-video {
+  position: absolute; left: 37.71875%; top: 5.625%; width: 24.5625%; height: 88.75%;
+  object-fit: fill; border-radius: 10.18% / 4.695%; pointer-events: none;
+}
+@media (max-width: 650px) {
+  .viewer-stream figure:has(> .review-phone-frame) {
+    width: min(var(--project-column), max(180px, calc((100svh - var(--header-height) - 76px) * 465 / 960)));
+  }
+  .viewer-picture.review-phone-frame { aspect-ratio: 465 / 2880; }
+  .viewer-picture.review-phone-frame img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  .viewer-picture.review-phone-frame .review-phone-video { left: 7.742%; top: 1.875%; width: 84.516%; height: 29.583333%; }
+}
