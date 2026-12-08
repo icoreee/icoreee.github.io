@@ -57,11 +57,13 @@ function measureOutlines() {
   }
 
   const panelSelector = ".company, .inline-company, .intro-links a, .social a";
-  for (const element of document.querySelectorAll(`.print, .mount, .inline-company img, footer img, ${panelSelector}`)) {
+  for (const element of document.querySelectorAll(`.print, .mount, .inline-company img, footer img, .error-page .viewer-website, ${panelSelector}`)) {
     const rect = element.getBoundingClientRect();
     if (element.matches(".print")) {
       const matrix = new DOMMatrix(getComputedStyle(element).transform);
       add(rect, element.offsetWidth, element.offsetHeight, 0, Math.atan2(matrix.b, matrix.a));
+    } else if (element.matches(".error-page .viewer-website")) {
+      add(rect, rect.width, rect.height, Math.min(rect.width, rect.height) / 2);
     } else if (element.matches(panelSelector)) {
       const radius = parseFloat(getComputedStyle(element).getPropertyValue("--panel-corner"));
       add(rect, rect.width, rect.height, Math.min(radius, rect.height / 2), 0, element);
@@ -73,7 +75,7 @@ function measureOutlines() {
 
   // Follow each rendered line, including short last lines, rather than its full column.
   const range = document.createRange();
-  for (const label of document.querySelectorAll("main h1, main h2, .intro-copy p, .intro-links a, .gallery figcaption, footer .social a, footer time, .error-page header, .error-actions p, .error-actions a")) {
+  for (const label of document.querySelectorAll("main h1, main h2, .intro-copy p, .intro-links a, .gallery figcaption, footer .social a, footer time, .error-home .name, .error-actions p")) {
     const words = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
     while (words.nextNode()) {
       if (!words.currentNode.textContent.trim()) continue;
