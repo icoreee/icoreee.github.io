@@ -65,7 +65,7 @@ export function reviewMotion(urlFor) {
       video.muted = video.defaultMuted = true;
       video.playsInline = video.loop = true;
       video.preload = "none";
-      video.setAttribute("aria-label", "Voice mode listening, then streaming a reply");
+      video.setAttribute("aria-label", slide.caption);
       const candidates = [];
       if (slide.phoneVideoWebm && video.canPlayType('video/webm; codecs="vp9"')) {
         candidates.push({ id: slide.phoneVideoWebm, type: "video/webm" });

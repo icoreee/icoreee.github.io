@@ -1,4 +1,4 @@
-import { reviewMotion } from "./review-motion.js?v=cb1626095a72";
+import { reviewMotion } from "./review-motion.js?v=1d23097fd909";
 
 async function decryptFile(key, url) {
   const response = await fetch(url);
@@ -32,12 +32,8 @@ function responsiveImages(slides, key, supportsAvif, supportsWebp) {
     return urls.get(id);
   }
 
-  const narrow = matchMedia("(max-width: 650px)");
-  narrow.addEventListener("change", () => active.forEach(fit));
   function fit(image) {
-    const original = slides[image.dataset.reviewImage];
-    const slide = original.mobilePortrait && narrow.matches && image.closest(".viewer-picture")
-      ? original.mobilePortrait : original;
+    const slide = slides[image.dataset.reviewImage];
     const pixels = image.clientWidth * window.devicePixelRatio;
     if (!pixels) return;
     const variant = slide.variants.find(item => item.width >= pixels) || slide.variants.at(-1);
@@ -97,6 +93,12 @@ function responsiveImages(slides, key, supportsAvif, supportsWebp) {
   watchDensity();
   return {
     observe(image, inDialog = false) {
+      if (image.parentElement.classList.contains("phone-shot")) {
+        const screen = document.createElement("span");
+        screen.className = "phone-screen";
+        image.replaceWith(screen);
+        screen.append(image);
+      }
       (inDialog ? dialog : feed).observe(image);
       const slide = slides[image.dataset.reviewImage];
       if (slide.phoneVideo) motion.add(image, slide, inDialog);
@@ -118,7 +120,7 @@ export async function unlockHops(fragment) {
     if (!/^[\w-]{43}$/.test(fragment)) throw new Error("Missing key");
     const raw = atob(fragment.replace(/-/g, "+").replace(/_/g, "/"));
     const key = await crypto.subtle.importKey("raw", Uint8Array.from(raw, c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
-    const data = await decryptFile(key, "img/work/review-images/index-d8d627404277.bin");
+    const data = await decryptFile(key, "img/work/review-images/index-24e252731dff.bin");
     const slides = JSON.parse(new TextDecoder().decode(data));
     const [avif, webp] = await Promise.all([
       canDecode("data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAABAAAAAQAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBIAAAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIOAR9pAQ0GkAyExeCYwTCSSSTIIAAkD61sYLOeKA="),
@@ -131,7 +133,7 @@ export async function unlockHops(fragment) {
       const link = document.createElement("a");
       const image = new Image(slide.width, slide.height);
       link.href = "#hops";
-      link.className = "mount";
+      link.className = card.hasAttribute("data-phone-slide") ? "mount phone-shot" : "mount";
       link.setAttribute("aria-label", "Enlarge Hops — " + slide.caption);
       image.dataset.reviewImage = index;
       image.loading = "lazy";
@@ -140,7 +142,7 @@ export async function unlockHops(fragment) {
       link.append(image);
       card.querySelector(".private-preview").replaceWith(link);
       card.querySelector("figcaption span").textContent = slide.caption;
-      images.observe(image);
+      if (!card.hidden) images.observe(image);
     }
     const gallery = document.querySelector(".gallery");
     const reviewOrder = [...gallery.children].sort((a, b) =>

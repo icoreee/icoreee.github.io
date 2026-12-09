@@ -414,6 +414,9 @@ body:has(.viewer[open]) { overflow: hidden; }
 }
 @media (max-width: 650px) {
   .viewer { --viewer-gutter: var(--gutter); }
+  .viewer-header[data-scroll-hidden]:not(:has(:focus-visible)) {
+    top: calc(-1px - var(--header-height));
+  }
   .viewer-stream { gap: 24px; }
   .viewer-stream figure:first-child .viewer-picture { margin-top: 0; }
   .viewer-header { --close-size: 40px; --header-padding-top: calc(var(--header-top) + 8px); padding-top: var(--header-padding-top); }
@@ -487,13 +490,29 @@ body:has(.viewer[open]) { overflow: hidden; }
   position: absolute; left: 37.71875%; top: 5.625%; width: 24.5625%; height: 88.75%;
   object-fit: fill; border-radius: 10.18% / 4.695%; pointer-events: none;
 }
+/* Individual phone captures share their native proportions in the feed and gallery. */
+.gallery [data-phone-slide] { display: none; }
 @media (max-width: 650px) {
-  .viewer-stream figure:has(> .review-phone-frame) {
-    width: min(var(--project-column), max(180px, calc((100svh - var(--header-height) - 76px) * 465 / 960)));
+  .gallery [data-phone-overview] { display: none; }
+  .gallery [data-phone-slide]:not([hidden]) { display: block; }
+  .viewer:has(.phone-shot) { --project-column: calc(100% - 2 * var(--viewer-gutter)); }
+  .phone-shot {
+    --phone-inset: 32px;
+    background: #e6e5e2;
+    padding: var(--phone-inset);
   }
-  .viewer-picture.review-phone-frame { aspect-ratio: 465 / 2880; }
-  .viewer-picture.review-phone-frame img {
-    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  .phone-screen {
+    position: relative; display: block; width: 100%; overflow: hidden;
+    border-radius: 10.18% / 4.695%;
+    box-shadow: 0 2px 6px #35322b26;
+    isolation: isolate;
   }
-  .viewer-picture.review-phone-frame .review-phone-video { left: 7.742%; top: 1.875%; width: 84.516%; height: 29.583333%; }
+  .phone-screen .review-phone-video {
+    inset: 0; width: 100%; height: 100%; border-radius: 0;
+    object-fit: fill;
+  }
+}
+
+@media (max-width: 650px) and (prefers-reduced-motion: no-preference) {
+  .viewer-header { transition: top 180ms ease-out; }
 }

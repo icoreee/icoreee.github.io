@@ -15,6 +15,7 @@ document.addEventListener("error", event => {
   }
 }, true);
 
+const phoneLayout = matchMedia("(max-width: 650px)");
 const mobileView = matchMedia("(max-width: 650px), (hover: none), (pointer: coarse)");
 let reviewImages;
 let reviewReady = Promise.resolve();
@@ -26,7 +27,7 @@ if (new URLSearchParams(location.search).has("review")) {
     document.body.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   });
-  reviewReady = import("./hops-review.js?v=88cdf4200be2").then(async module => {
+  reviewReady = import("./hops-review.js?v=b33dc005c70e").then(async module => {
     reviewImages = await module.unlockHops(fragment);
   }).catch(() => {});
 }
@@ -71,11 +72,25 @@ if (typeof viewer.showModal === "function") {
   const scroller = viewer.querySelector(".viewer-scroll");
   viewer.addEventListener("keydown", () => scroller.removeAttribute("data-pointer-open"));
   const closeButton = viewer.querySelector(".viewer-close");
-  function syncHeaderShade() {
-    const opacity = Math.min(1, Math.max(0, scroller.scrollTop / 32));
-    header.style.setProperty("--header-shade", opacity);
+  let directionStart = 0;
+  function resetHeader() {
+    header.removeAttribute("data-scroll-hidden");
+    directionStart = Math.max(0, scroller.scrollTop);
   }
-  scroller.addEventListener("scroll", syncHeaderShade, { passive: true });
+  function syncHeader() {
+    const y = Math.max(0, scroller.scrollTop);
+    header.style.setProperty("--header-shade", Math.min(1, y / 32));
+    if (!phoneLayout.matches || !viewer.open) return;
+    // Ignore elastic overscroll and small changes of direction at rest.
+    const position = Math.min(y, scroller.scrollHeight - scroller.clientHeight);
+    const hidden = header.hasAttribute("data-scroll-hidden");
+    directionStart = hidden ? Math.max(directionStart, position) : Math.min(directionStart, position);
+    if (position === 0 || Math.abs(position - directionStart) >= 8) {
+      header.toggleAttribute("data-scroll-hidden", position > directionStart);
+      directionStart = position;
+    }
+  }
+  scroller.addEventListener("scroll", syncHeader, { passive: true });
 
   // Use the homepage captions as the single source for project names and descriptions.
   const projects = new Map();
@@ -100,7 +115,7 @@ if (typeof viewer.showModal === "function") {
     const figure = document.createElement("figure");
     const link = card.querySelector(".mount");
     const picture = document.createElement(card.hasAttribute("data-private-slide") ? "div" : "picture");
-    picture.className = "viewer-picture";
+    picture.className = link.classList.contains("phone-shot") ? "viewer-picture phone-shot" : "viewer-picture";
     for (const source of link.querySelectorAll("source")) picture.append(source.cloneNode(false));
     const image = link.querySelector("img").cloneNode(false);
     picture.append(image);
@@ -155,6 +170,14 @@ if (typeof viewer.showModal === "function") {
     target.scrollIntoView({ block: "start" });
   });
 
+  function renderGallery(cards, selectedCard) {
+    for (const image of stream.querySelectorAll("[data-review-image]")) reviewImages.unobserve(image);
+    const ordered = cards.includes(selectedCard)
+      ? [selectedCard, ...cards.filter(card => card !== selectedCard)] : cards;
+    stream.replaceChildren(...ordered.map(projectFigure));
+    syncProjectSize();
+  }
+
   function openProject(project, cards, selectedCard) {
     const first = cards?.[0];
     const company = companyLinks.get(project);
@@ -177,9 +200,7 @@ if (typeof viewer.showModal === "function") {
     if (isCase) {
       stream.replaceChildren(document.getElementById("appulate-case").content.cloneNode(true));
     } else {
-      const orderedCards = selectedCard ? [selectedCard, ...cards.filter(card => card !== selectedCard)] : cards;
-      stream.replaceChildren(...orderedCards.map(projectFigure));
-      syncProjectSize();
+      renderGallery(cards, selectedCard);
     }
     setPixelRatio();
     scroller.autofocus = mobileView.matches;
@@ -188,7 +209,8 @@ if (typeof viewer.showModal === "function") {
     measureHeader();
     fitPublicImages();
     scroller.scrollTop = 0;
-    syncHeaderShade();
+    resetHeader();
+    syncHeader();
     // Establish the transparent top-layer state before starting the entrance.
     viewer.getBoundingClientRect();
     viewer.classList.add("is-visible");
@@ -260,8 +282,12 @@ if (typeof viewer.showModal === "function") {
     return projectNames.get(inLegacyReview ? url.searchParams.get("project") : url.hash.slice(1));
   }
   function cardsFor(project) {
-    return Array.from(gallery.querySelectorAll("figure")).filter(card =>
+    const cards = Array.from(gallery.querySelectorAll("figure")).filter(card =>
       card.querySelector("figcaption strong").textContent.trim() === project);
+    if (project !== "Hops") return cards;
+    if (!phoneLayout.matches) return cards.filter(card => !card.hasAttribute("data-phone-slide"));
+    return cards.filter(card => card.hasAttribute("data-phone-order"))
+      .sort((a, b) => Number(a.dataset.phoneOrder) - Number(b.dataset.phoneOrder));
   }
   function isAvailable(project) {
     return companyLinks.get(project)?.hasAttribute("data-case-study") ||
@@ -279,6 +305,16 @@ if (typeof viewer.showModal === "function") {
     }
   }
   let activeProject;
+  phoneLayout.addEventListener("change", () => {
+    resetHeader();
+    if (viewer.open && activeProject === "Hops") {
+      openingCard = null;
+      renderGallery(cardsFor("Hops"));
+      scroller.scrollTop = 0;
+      measureHeader();
+      syncHeader();
+    }
+  });
   let routeChange = 0;
   let closing;
   let returning = false;
