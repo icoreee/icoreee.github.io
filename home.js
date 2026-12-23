@@ -70,7 +70,6 @@ function setupAnalytics(routeWindow, scroller) {
   if (routeWindow !== window.top || routeWindow.location.hostname !== "frolov.work" ||
       new URLSearchParams(routeWindow.location.search).has("review")) return () => {};
 
-  const full = routeWindow !== window;
   const script = routeWindow.document.createElement("script");
   script.src = "https://cloud.umami.is/script.js";
   script.async = true;
@@ -88,8 +87,10 @@ function setupAnalytics(routeWindow, scroller) {
   });
   routeWindow.document.head.append(script);
   ready.then(umami => umami?.track());
+  // A /full visit can fall back to the public gallery if access fails.
+  const eventsReady = Promise.all([ready, reviewReady]);
   function track(name, data) {
-    ready.then(umami => umami?.track(name, { portfolio: full ? "full" : "public", ...data }));
+    eventsReady.then(([umami]) => umami?.track(name, { nda: Boolean(reviewImages), ...data }));
   }
 
   function depthTracker(element, name, data) {
@@ -117,8 +118,8 @@ function setupAnalytics(routeWindow, scroller) {
 
   return (project, card) => {
     // Use stable public identifiers, never private captions or image URLs.
-    const work = card?.id || (card?.hasAttribute("data-private-slide") ? "hops-" + card.dataset.privateSlide : null);
-    track("project_open", work ? { project, work } : { project });
+    const image = card?.id || (card?.hasAttribute("data-private-slide") ? "hops-" + card.dataset.privateSlide : null);
+    track("project_open", image ? { project, image } : { project });
     projectDepth = depthTracker(scroller, "project_scroll", { project });
   };
 }
