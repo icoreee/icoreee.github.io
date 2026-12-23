@@ -90,7 +90,10 @@ function setupAnalytics(routeWindow, scroller) {
   // A /full visit can fall back to the public gallery if access fails.
   const eventsReady = Promise.all([ready, reviewReady]);
   function track(name, data) {
-    eventsReady.then(([umami]) => umami?.track(name, { nda: Boolean(reviewImages), ...data }));
+    eventsReady.then(([umami]) => umami?.track(name, {
+      nda_images: reviewImages ? "visible" : "hidden",
+      ...data,
+    }));
   }
 
   function depthTracker(element, name, data) {
