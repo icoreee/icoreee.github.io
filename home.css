@@ -28,12 +28,13 @@ body {
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
 }
-.cursor-dots, .click-waves {
-  display: block; position: fixed; inset: 0; z-index: -1;
+.cursor-dots {
+  display: block; position: fixed; inset: 0; z-index: -3;
   overflow: hidden; pointer-events: none;
+  opacity: 0; transition: opacity .18s ease-out;
 }
-.cursor-dots { z-index: -3; }
-.dot-cloud, .click-waves canvas {
+.cursor-dots.visible { opacity: .8; }
+.cursor-dots canvas {
   position: absolute;
   transform: translate(-50%, -50%);
 }
@@ -43,9 +44,7 @@ body {
   mask-size: 122px 108px, 100px 120px, 106px 96px;
   mask-repeat: no-repeat;
   mask-position: 35% 45%, 60% 35%, 54% 63%;
-  opacity: 0; transition: opacity .18s ease-out;
 }
-.cursor-dots.visible .dot-cloud { opacity: .8; }
 @media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
   .cursor-dots.visible .dot-cloud { animation: drift-light 4.8s ease-in-out infinite; }
 }
@@ -120,8 +119,8 @@ section[id], footer[id] { scroll-margin-top: 28px; }
 @media (hover: hover) {
   .print:enabled:hover .print-photo::after, .print:enabled:hover .print-back::after { opacity: .13; }
 }
-.print-back { transform: rotateY(180deg); display: grid; align-content: center; padding: 15px; text-align: left; }
-.print-back i { font-style: normal; justify-self: end; margin-top: 7px; }
+.print-back { transform: rotateY(180deg); display: grid; place-items: center; }
+.print-back svg { display: block; width: 84%; color: #233f97; transform: rotate(-3deg); }
 .intro-copy { margin-top: 40px; }
 .intro-copy h1, .experience h2 { color: var(--secondary); }
 .intro-copy h1 { margin-bottom: 2px; }
@@ -262,7 +261,6 @@ footer {
   pointer-events: none; background: var(--black);
   mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 7%) 24%, rgb(0 0 0 / 44%) 65%, black calc(100% - 6px));
 }
-.footer-dots canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--black); }
 .footer-mark { grid-area: mark; justify-self: start; display: inline-flex; }
 footer time { grid-area: year; justify-self: end; color: var(--secondary); }
 .social, .intro-links { flex-wrap: wrap; gap: 8px clamp(12px, 2vw, 22px); }
@@ -395,7 +393,7 @@ footer time { grid-area: year; justify-self: end; color: var(--secondary); }
 .viewer-stream figcaption { color: var(--secondary); flex-wrap: wrap; align-content: start; }
 body:has(.viewer[open]) { overflow: hidden; }
 @media (max-width: 650px), (hover: none), (pointer: coarse) {
-  .cursor-dots, .click-waves, .footer-dots { display: none; }
+  .cursor-dots, .footer-dots { display: none; }
   /* Avoid rasterizing the entire feed behind the dialog during pinch zoom. */
   body:has(.viewer[open]) > :is(main, footer, .footer-dots, .cursor-dots) {
     visibility: hidden;

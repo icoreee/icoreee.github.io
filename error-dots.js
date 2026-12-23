@@ -1,11 +1,11 @@
-import {dotGrid, firstDot} from "/dot-grid.js";
+import {dotGrid, firstDot, rowOffset} from "/dot-grid.js?v=eb20136a3128";
 
 const heading = document.querySelector(".error-page h1");
 const picture = heading.querySelector("svg");
 const points = picture.querySelector(".digit-points");
 const fallback = picture.querySelector(".digit-fallback");
 const ctx = document.createElement("canvas").getContext("2d");
-const {step, radius, ink, peakOpacity} = dotGrid;
+const {stepX, stepY, radius, ink, peakOpacity} = dotGrid;
 
 // Use the hover cloud's peak grey as an opaque colour on black. This keeps
 // the centres from getting brighter when the two fields coincide.
@@ -20,8 +20,8 @@ function draw() {
   const matrix = picture.getScreenCTM();
   const originX = matrix.e + scrollX, originY = matrix.f + scrollY;
   const dots = [];
-  for (let y = firstDot(top, step); y < top + box.height; y += step) {
-    for (let x = firstDot(left, step); x < left + box.width; x += step) {
+  for (let y = firstDot(top, stepY); y < top + box.height; y += stepY) {
+    for (let x = firstDot(left, stepX, rowOffset(y)); x < left + box.width; x += stepX) {
       const px = (x - originX) / matrix.a, py = (y - originY) / matrix.d;
       if (ctx.isPointInPath(outline, px, py)) dots.push("M" + px + " " + py + "h0");
     }

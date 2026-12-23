@@ -42,7 +42,7 @@ portrait.addEventListener("click", () => {
   portrait.setAttribute("aria-pressed", String(flipped));
   reverse.setAttribute("aria-hidden", String(!flipped));
   portrait.setAttribute("aria-label", flipped
-    ? `${reverse.querySelector("span").textContent} Flip back to the portrait.`
+    ? `${reverse.querySelector("title").textContent} Flip back to the portrait.`
     : "Flip portrait of Dmitry Frolov");
 });
 
