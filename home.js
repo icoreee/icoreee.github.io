@@ -63,6 +63,66 @@ portrait.addEventListener("pointerleave", () => {
 });
 
 const viewer = document.querySelector(".viewer");
+
+function setupAnalytics(routeWindow, scroller) {
+  // Only the public URL or the /full shell may host the tracker. The inner
+  // review document carries the access key and must never be tracked directly.
+  if (routeWindow !== window.top || routeWindow.location.hostname !== "frolov.work" ||
+      new URLSearchParams(routeWindow.location.search).has("review")) return () => {};
+
+  const full = routeWindow !== window;
+  const script = routeWindow.document.createElement("script");
+  script.src = "https://cloud.umami.is/script.js";
+  script.async = true;
+  script.referrerPolicy = "no-referrer";
+  script.dataset.websiteId = "f3fbbc55-64c1-4a8a-baa3-b55ad7ecd0a9";
+  script.dataset.excludeSearch = "true";
+  script.dataset.excludeHash = "true";
+  script.dataset.autoPageview = "false";
+  script.dataset.doNotTrack = "true";
+
+  // Keep the first view and deep-link events in order even on a slow connection.
+  const ready = new Promise(resolve => {
+    script.onload = () => resolve(routeWindow.umami);
+    script.onerror = () => resolve(null);
+  });
+  routeWindow.document.head.append(script);
+  ready.then(umami => umami?.track());
+  function track(name, data) {
+    ready.then(umami => umami?.track(name, { portfolio: full ? "full" : "public", ...data }));
+  }
+
+  function depthTracker(element, name, data) {
+    let next = 25;
+    return () => {
+      if (next > 100) return;
+      const range = element.scrollHeight - element.clientHeight;
+      if (range <= 0) return;
+      while (next <= 100 && element.scrollTop + 1 >= range * next / 100) {
+        track(name, { ...data, depth: next });
+        next += 25;
+      }
+    };
+  }
+
+  const feedDepth = depthTracker(document.scrollingElement, "portfolio_scroll");
+  window.addEventListener("scroll", () => {
+    if (!viewer.open) feedDepth();
+  }, { passive: true });
+
+  let projectDepth;
+  scroller.addEventListener("scroll", () => {
+    if (viewer.open) projectDepth?.();
+  }, { passive: true });
+
+  return (project, card) => {
+    // Use stable public identifiers, never private captions or image URLs.
+    const work = card?.id || (card?.hasAttribute("data-private-slide") ? "hops-" + card.dataset.privateSlide : null);
+    track("project_open", work ? { project, work } : { project });
+    projectDepth = depthTracker(scroller, "project_scroll", { project });
+  };
+}
+
 if (typeof viewer.showModal === "function") {
   const gallery = document.querySelector(".gallery");
   const title = viewer.querySelector("#viewer-title");
@@ -214,6 +274,7 @@ if (typeof viewer.showModal === "function") {
     // Establish the transparent top-layer state before starting the entrance.
     viewer.getBoundingClientRect();
     viewer.classList.add("is-visible");
+    trackOpen(project, selectedCard);
   }
 
   function measureHeader() {
@@ -262,6 +323,7 @@ if (typeof viewer.showModal === "function") {
     } catch { /* An unrelated embed owns its own history. */ }
   }
   const inLegacyReview = routeWindow === window && new URLSearchParams(location.search).has("review");
+  const trackOpen = setupAnalytics(routeWindow, scroller);
   const session = crypto.randomUUID();
   const projectNames = new Map([...projects.keys(), ...companyLinks.keys()].map(name =>
     [name.toLowerCase().replaceAll(" ", "-"), name]));
