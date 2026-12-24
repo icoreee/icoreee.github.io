@@ -10,14 +10,126 @@
     <meta property="og:description" content="Product design and design engineering portfolio">
     <meta property="og:image" content="https://frolov.work/img/og.jpg">
     <link rel="icon" href="/favicons/icon.svg" type="image/svg+xml">
+    <!-- Set this before the browser can paint the CV, even if HTML arrives in chunks. -->
+    <script>document.documentElement.classList.add("js");</script>
     <style>
+      @font-face {
+        font-family: Allo;
+        src: url("/fonts/allo/AlloVariable.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: swap;
+      }
       html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; }
-      body { background: #000; color-scheme: dark; }
+      body { background: #000; color: #ccc; color-scheme: dark; font: 450 17px/1.5 Allo, Arial, sans-serif; }
       iframe { display: block; }
+      .js main { display: none; }
+      main {
+        max-width: 720px;
+        margin: auto;
+        padding: clamp(32px, 6vw, 72px) 20px;
+        font-variation-settings: "ROND" 0;
+      }
+      h1, h2, h3, h4, p, ul { margin: 0; }
+      h1, h2, h3, h4 { color: #fff; line-height: 1.2; letter-spacing: -.02em; }
+      h1 { font-size: clamp(34px, 6vw, 48px); }
+      h2 { margin-bottom: 18px; font-size: 25px; }
+      h3 { font-size: 20px; }
+      h4 { margin: 14px 0 4px; font-size: 17px; }
+      p { margin-top: 4px; }
+      header p { font-size: 19px; text-wrap: balance; }
+      header p + p { color: #aaa9a6; font-size: 17px; }
+      nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; font-size: 16px; }
+      a { color: #fab519; text-underline-offset: 4px; }
+      section { margin-top: 26px; padding-top: 22px; border-top: 1px solid #333; }
+      article + article { margin-top: 22px; }
+      .role { display: flex; flex-wrap: wrap; gap: 0 16px; color: #fff; }
+      .dates { color: #aaa9a6; white-space: nowrap; }
+      ul { padding-left: 1.1em; margin-top: 6px; }
+      li + li { margin-top: 4px; }
+      li::marker { color: #aaa9a6; }
+      @media (min-width: 680px) {
+        .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 20px; }
+        .skills li { margin: 0; }
+      }
     </style>
   </head>
   <body>
-    <noscript><a href="/#works">View selected works</a></noscript>
+    <!-- When updating the general CV, also review this HTML copy and the years of experience. -->
+    <main>
+      <header>
+        <h1>Dmitry Frolov</h1>
+        <p>Product Designer / Design Engineer / Product Builder</p>
+        <p>9 years of experience</p>
+        <nav aria-label="Portfolio and contact">
+          <a href="https://frolov.work/full">https://frolov.work/full</a>
+          <a href="mailto:mail@frolov.work">mail@frolov.work</a>
+          <a href="https://www.linkedin.com/in/dmitry-frolov/">linkedin.com/in/dmitry-frolov</a>
+        </nav>
+      </header>
+      <section>
+        <h2>Experience</h2>
+        <article>
+          <h3>For Good AI, Inc.</h3>
+          <p class="role">Senior Product Designer <span class="dates">2024 – Present</span></p>
+          <h4><a href="https://hops.ai/">Hops</a> — Collaboration platform for teams and their AI agents</h4>
+          <ul>
+            <li>Since 2026, I’ve taken Hops features from research and design through implementation and deployment</li>
+            <li>Work directly with customers and early adopters to test ideas and iterate toward product-market fit</li>
+          </ul>
+          <h4><a href="https://www.zencoder.ai/">Zencoder</a> — AI workspace for coding and everyday work</h4>
+          <ul>
+            <li>From 2024 to 2026, designed Zencoder’s AI agent workflows across its desktop app and IDE integrations</li>
+            <li>Turned early product ideas into clear user experiences, from exploration to implementation</li>
+            <li>Maintained and evolved the design system as the product expanded</li>
+          </ul>
+        </article>
+        <article>
+          <h3><a href="https://appulate.com/">Appulate</a></h3>
+          <p class="role">Lead Product Designer <span class="dates">2020 – 2024</span></p>
+          <ul>
+            <li>B2B platform for commercial insurance submissions</li>
+            <li>Led the design team, hiring and mentoring designers and improving design processes</li>
+            <li>Redesigned key B2B insurance workflows, from user research to detailed UI and prototypes</li>
+            <li>Built and evolved the design system, driving adoption across product teams</li>
+            <li>Introduced NPS tracking and helped improve the score by 20 points over two years</li>
+          </ul>
+        </article>
+      </section>
+      <section>
+        <h2>Side Projects</h2>
+        <article>
+          <h3><a href="https://audiotour.io/">audiotour.io</a></h3>
+          <ul>
+            <li>Audio guide app for exploring cities</li>
+            <li>Co-founded and launched an audio guide app on iOS, Android and web, leading product strategy and design</li>
+            <li>Conducted user interviews and ran acquisition experiments through paid ads and SEO, developing creatives and analyzing results</li>
+          </ul>
+        </article>
+        <article>
+          <h3><a href="https://www.figma.com/@icore">Figma Tools</a></h3>
+          <ul>
+            <li>Community tools, including a task widget for FigJam</li>
+            <li>Designed, built and published Figma tools with over 100k downloads</li>
+          </ul>
+        </article>
+      </section>
+      <section>
+        <h2>Skills</h2>
+        <ul class="skills">
+          <li>UX/UI Design</li>
+          <li>Design Engineering</li>
+          <li>AI &amp; Agents</li>
+          <li>Product Discovery</li>
+          <li>Design Leadership</li>
+          <li>Design Systems</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Education</h2>
+        <h3>Peter the Great St. Petersburg Polytechnic University</h3>
+        <p class="role">Bachelor’s degree, Automation Engineer Technology/Technician <span class="dates">2015 – 2019</span></p>
+      </section>
+    </main>
     <script>
       // Static hosts may append a slash. Preserve the requested project fragment.
       history.replaceState(history.state, "", "/full" + location.search + location.hash);
@@ -28,7 +140,7 @@
       // Keep /full itself on the static origin so the browser retains #project.
       frame.name = "portfolio-full-access";
       frame.src = "/full/access";
-      document.body.append(frame);
+      document.querySelector("main").replaceWith(frame);
     </script>
   </body>
 </html>
